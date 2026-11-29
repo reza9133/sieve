@@ -1,7 +1,7 @@
 # Sieve frontend notes
 
 Frontend for the Sieve sealed-bid reverse auction on GenLayer Studionet.
-Contract v0.1.0 at `0x96e10D188e503d3a3Ac0002966480F4bd921e81a` (source SHA-256 `f7fad4c4…a036`).
+Built for contract v0.4.0 (source SHA-256 `6aae9995…e867`; any 0.4.x contract is accepted, and the v0.2.0 features are still detected through `get_info().features`). Every write sends Consensus v0.6 `fees` (see `estimateWriteFees` in `src/chain/sieveClient.ts`). It also works against the v0.1.0 deployment at `0x96e10D188e503d3a3Ac0002966480F4bd921e81a` (source SHA-256 `f7fad4c4…a036`): every v0.2.0 call is guarded by `get_info().features` and falls back to the v0.1.0 reads.
 
 ## How to run
 
@@ -13,7 +13,7 @@ npm install
 npm run dev          # dev server on http://localhost:5173
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint, zero warnings allowed
-npm test             # vitest, 100 tests
+npm test             # vitest, 158 tests
 npm run build        # typecheck + production build into dist/
 npm run preview      # serve dist/ locally (SPA fallback included)
 ```
@@ -29,7 +29,12 @@ Deploying `dist/` needs a host that serves `index.html` for unknown paths (the a
 
 ## Pages
 
-`/`, `/how-it-works`, `/explore`, `/tender/new`, `/tender/:funder/:id`, `/tender/:funder/:id/bid` (commit, and reveal with `?mode=reveal`), `/wallet` (called "Credit"), `/tools`, `/security`, `/contract`, and a 404.
+`/`, `/how-it-works`, `/demo`, `/explore` (the on-chain tender index plus lookup), `/tender/new`, `/tender/:funder/:id`, `/tender/:funder/:id/bid` (commit, reveal with `?mode=reveal`, amend with `?mode=amend`), `/wallet` (called "Credit"), `/tools`, `/security`, `/contract`, and a 404.
+
+## Sample data and the demo video
+
+- `?sample=1` on any URL switches the read layer to `src/chain/sample.ts`: five made-up tenders (a finalized one with a winner and a flagged injection attempt, one in its reveal window, one still taking bids with an amended bid, a funder with a worrying track record, and a cancelled one). It is read-only, kept in `sessionStorage` so it never outlives the tab, marked by a banner on every page, and parsed by the same zod schemas as real responses. Its standing counters are derived from the sample tenders with the contract's own rules and the tests check that they add up. `?sample=0` switches it off.
+- `public/demo/` holds the recorded walkthrough (`sieve-demo.mp4`, poster, WebVTT captions, `chapters.json`). `npm run demo:record` re-records it from the built site: it serves `dist/`, drives a real Chrome/Chromium through the sample data with a stub wallet that refuses to sign, captures frames over the DevTools protocol and encodes them with ffmpeg. Set `CHROME_PATH`; it needs `ffmpeg` with libx264 on `PATH`. Run `npm run build` before and after so the new files land in `dist/`.
 
 ## Branding: GenLayer logo
 

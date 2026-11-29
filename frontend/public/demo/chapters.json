@@ -1,0 +1,89 @@
+{
+  "duration": 129.7,
+  "chapters": [
+    {
+      "id": "intro",
+      "start": 0,
+      "title": "Sealed bids in, the lowest compliant price out",
+      "caption": "Sieve runs sealed-bid reverse auctions on GenLayer. This is v0.2.0, shown on sample data."
+    },
+    {
+      "id": "new",
+      "start": 4.63,
+      "title": "What is new in v0.2.0",
+      "caption": "A public tender index, on-chain track records, amendable sealed bids and fences a proposal cannot forge."
+    },
+    {
+      "id": "index",
+      "start": 11.7,
+      "title": "Browse every tender on chain",
+      "caption": "Every tender on the contract is listed, newest first. No funder address needed."
+    },
+    {
+      "id": "finalized",
+      "start": 20.73,
+      "title": "Read a finalized tender",
+      "caption": "One read loads the tender, all six bids and the ranking. The funder’s record sits right below."
+    },
+    {
+      "id": "bids",
+      "start": 27.41,
+      "title": "Sealed bids, screened by validators",
+      "caption": "Each bid is screened against the committed requirements. An instruction hidden in a proposal is flagged and ignored."
+    },
+    {
+      "id": "settlement",
+      "start": 37.09,
+      "title": "Deterministic settlement",
+      "caption": "The lowest compliant price wins. Unrevealed and disqualified bonds go to the funder. Nothing else decides."
+    },
+    {
+      "id": "record",
+      "start": 48.81,
+      "title": "A funder’s track record",
+      "caption": "The contract counts it: three of this funder’s four sealed bids were never revealed, the footprint of slot crowding."
+    },
+    {
+      "id": "sealed",
+      "start": 59.24,
+      "title": "Prices stay sealed until the reveal",
+      "caption": "This tender is still taking bids. Prices are hidden, and one bidder amended its commitment before the deadline."
+    },
+    {
+      "id": "connect",
+      "start": 64.44,
+      "title": "Connect a wallet",
+      "caption": "Connecting is optional for reading. A bidder who sealed a bid gets an Amend action."
+    },
+    {
+      "id": "amend",
+      "start": 80.29,
+      "title": "Amend a sealed bid",
+      "caption": "Mistyped a URL or hash? Replace the commitment before bidding closes. The slot and the bond stay."
+    },
+    {
+      "id": "fence",
+      "start": 100.05,
+      "title": "Fences a proposal cannot forge",
+      "caption": "Validators see each document inside a fence tagged with a hash of the documents themselves. A document cannot contain its own hash."
+    },
+    {
+      "id": "lookup",
+      "start": 110.21,
+      "title": "Look up any address",
+      "caption": "Paste an address to see what the contract has counted for it, as a funder and as a bidder."
+    },
+    {
+      "id": "contract",
+      "start": 121.41,
+      "title": "Version, features and source hash",
+      "caption": "The contract advertises its version and features, and the page shows the SHA-256 of the source to compare."
+    },
+    {
+      "id": "outro",
+      "start": 125.96,
+      "title": "Sieve v0.2.0",
+      "caption": "Tender index. Track records. Amendable bids. Unforgeable fences. Tested end to end on GenLayer Studionet."
+    }
+  ]
+}

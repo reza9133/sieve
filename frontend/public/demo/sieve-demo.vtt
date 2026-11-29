@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.630
+Sieve runs sealed-bid reverse auctions on GenLayer. This is v0.2.0, shown on sample data.
+
+00:00:04.630 --> 00:00:11.696
+A public tender index, on-chain track records, amendable sealed bids and fences a proposal cannot forge.
+
+00:00:11.696 --> 00:00:20.726
+Every tender on the contract is listed, newest first. No funder address needed.
+
+00:00:20.726 --> 00:00:27.412
+One read loads the tender, all six bids and the ranking. The funder’s record sits right below.
+
+00:00:27.412 --> 00:00:37.088
+Each bid is screened against the committed requirements. An instruction hidden in a proposal is flagged and ignored.
+
+00:00:37.088 --> 00:00:48.815
+The lowest compliant price wins. Unrevealed and disqualified bonds go to the funder. Nothing else decides.
+
+00:00:48.815 --> 00:00:59.237
+The contract counts it: three of this funder’s four sealed bids were never revealed, the footprint of slot crowding.
+
+00:00:59.237 --> 00:01:04.435
+This tender is still taking bids. Prices are hidden, and one bidder amended its commitment before the deadline.
+
+00:01:04.435 --> 00:01:20.286
+Connecting is optional for reading. A bidder who sealed a bid gets an Amend action.
+
+00:01:20.286 --> 00:01:40.052
+Mistyped a URL or hash? Replace the commitment before bidding closes. The slot and the bond stay.
+
+00:01:40.052 --> 00:01:50.208
+Validators see each document inside a fence tagged with a hash of the documents themselves. A document cannot contain its own hash.
+
+00:01:50.208 --> 00:02:01.412
+Paste an address to see what the contract has counted for it, as a funder and as a bidder.
+
+00:02:01.412 --> 00:02:05.964
+The contract advertises its version and features, and the page shows the SHA-256 of the source to compare.
+
+00:02:05.964 --> 00:02:09.700
+Tender index. Track records. Amendable bids. Unforgeable fences. Tested end to end on GenLayer Studionet.
