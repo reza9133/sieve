@@ -7,6 +7,7 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 
 const NAV = [
   { to: '/how-it-works', label: 'How it works' },
+  { to: '/demo', label: 'Demo' },
   { to: '/explore', label: 'Find a tender' },
   { to: '/tender/new', label: 'Open a tender' },
   { to: '/wallet', label: 'Credit' },

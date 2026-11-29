@@ -30,6 +30,14 @@ const small = big.transform((v, ctx) => {
   }
   return Number(v);
 });
+/** u32 counters (standing) normalised through toBigInt. */
+const count32 = big.transform((v, ctx) => {
+  if (v < 0n || v > 0xffff_ffffn) {
+    ctx.addIssue({ code: 'custom', message: 'u32 out of range' });
+    return z.NEVER;
+  }
+  return Number(v);
+});
 const lowerHex = z.string().transform((s) => s.toLowerCase());
 const addrOrEmpty = z.string().transform((s) => s.toLowerCase());
 
@@ -97,6 +105,8 @@ export const bidSchema = z.object({
   instruction_attempt: z.union([z.literal(''), z.enum(['yes', 'no', 'unclear'])]),
   rationale: z.string(),
   reason: z.string(),
+  /** Added in v0.2.0. A v0.1.0 contract does not return it. */
+  amendments: small.optional().transform((v) => v ?? 0),
 });
 export type Bid = z.infer<typeof bidSchema>;
 
@@ -131,8 +141,16 @@ export const infoSchema = z.object({
   settlement_model: z.string(),
   forfeiture_policy: z.string(),
   decisive_verdict_policy: z.string(),
+  /** v0.2.0 additions; all optional so a v0.1.0 contract still parses. */
+  max_amendments_per_bid: small.optional(),
+  max_list_page: small.optional(),
+  features: z.array(z.string()).optional(),
 });
 export type Info = z.infer<typeof infoSchema>;
+
+/** Capabilities a deployed contract can advertise through get_info().features. */
+export const FEATURES = ['tender_index', 'standing', 'tender_bundle', 'amend_bid', 'hash_bound_fences'] as const;
+export type Feature = (typeof FEATURES)[number];
 
 export const biddersSchema = z.object({ bidders: z.array(z.string().transform((s) => s.toLowerCase())) });
 
@@ -140,6 +158,64 @@ export const rankingSchema = z.object({
   entries: z.array(z.object({ bidder: lowerHex, price: big, index: small })),
 });
 export type RankingEntry = z.infer<typeof rankingSchema>['entries'][number];
+
+/** Per-address behaviour counters (v0.2.0). All zero for an address the contract has never seen. */
+export const standingSchema = z.object({
+  owner: lowerHex,
+  tenders_opened: count32,
+  tenders_awarded: count32,
+  tenders_unawarded: count32,
+  tenders_cancelled: count32,
+  bids_received: count32,
+  unrevealed_received: count32,
+  disqualified_received: count32,
+  budget_escrowed_wei: big,
+  forfeited_collected_wei: big,
+  bids_committed: count32,
+  bids_withdrawn: count32,
+  bids_revealed: count32,
+  bids_compliant: count32,
+  bids_won: count32,
+  bids_noncompliant: count32,
+  bids_disqualified: count32,
+  bids_unrevealed: count32,
+  bids_unscreened: count32,
+  awarded_wei: big,
+  bonds_forfeited_wei: big,
+});
+export type Standing = z.infer<typeof standingSchema>;
+
+export const tenderListEntrySchema = z.object({
+  funder: lowerHex,
+  tender_id: z.string(),
+  title: z.string(),
+  status: z.enum(TENDER_STATUSES),
+  settlement: z.string(),
+  budget_wei: big,
+  bond_wei: big,
+  bid_count: small,
+  max_bids: small,
+  created_at: big,
+  commit_by: big,
+  reveal_by: big,
+  review_by: big,
+  award_price: big,
+});
+export type TenderListEntry = z.infer<typeof tenderListEntrySchema>;
+
+export const tenderListSchema = z.object({
+  total: big.transform((v) => Number(v)),
+  offset: big.transform((v) => Number(v)),
+  entries: z.array(tenderListEntrySchema),
+  has_more: z.boolean(),
+});
+export type TenderList = z.infer<typeof tenderListSchema>;
+
+export const bundleSchema = z.object({
+  tender: tenderSchema,
+  bids: z.array(bidSchema),
+  ranking: rankingSchema.shape.entries,
+});
 
 /** The shape genlayer-js hands back is an object-ish JSON tree; parse errors name the contract call. */
 export function parseResponse<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, label: string, raw: unknown): T {

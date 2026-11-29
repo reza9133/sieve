@@ -1,22 +1,29 @@
 import { createClient } from 'genlayer-js';
-import { TransactionStatus, type TransactionHash } from 'genlayer-js/types';
+import { TransactionStatus, type GenLayerClient, type TransactionFeeOptions, type TransactionHash } from 'genlayer-js/types';
 import { CHAIN, SIEVE_ADDRESS } from './config';
 import { collectStrings, extractContractMessage, parseError, type ParsedError } from './errors';
 import { clearReadCache, gated } from './rpcGate';
+import { isSampleMode, sampleRead } from './sample';
 import {
   accountingSchema,
   bidSchema,
   biddersSchema,
+  bundleSchema,
   infoSchema,
   parseResponse,
   rankingSchema,
+  standingSchema,
+  tenderListSchema,
   tenderSchema,
   toBigInt,
   type Accounting,
   type Bid,
+  type Feature,
   type Info,
   type RankingEntry,
+  type Standing,
   type Tender,
+  type TenderList,
 } from './types';
 import { z } from 'zod';
 
@@ -34,7 +41,8 @@ function reader() {
   return readClient;
 }
 
-async function read(functionName: string, args: string[], ttlMs: number): Promise<unknown> {
+async function read(functionName: string, args: Array<string | number>, ttlMs: number): Promise<unknown> {
+  if (isSampleMode()) return sampleRead(functionName, args);
   return gated(`${functionName}|${JSON.stringify(args)}`, ttlMs, () =>
     reader().readContract({ address: contract, functionName, args }),
   );
@@ -46,6 +54,18 @@ const TTL = { info: 5 * 60_000, view: 4_000, accounting: 8_000 };
 
 export async function getInfo(): Promise<Info> {
   return parseResponse(infoSchema, 'get_info', await read('get_info', [], TTL.info));
+}
+
+/**
+ * What this contract can do. A v0.1.0 deployment has no `features`, so every v0.2.0 call is
+ * guarded by this and falls back to the v0.1.0 reads. Never throws: an unreachable RPC is "no".
+ */
+export async function hasFeature(feature: Feature): Promise<boolean> {
+  try {
+    return (await getInfo()).features?.includes(feature) ?? false;
+  } catch {
+    return false;
+  }
 }
 
 export async function getAccounting(): Promise<Accounting> {
@@ -87,8 +107,31 @@ export interface TenderBundle {
   fetchedAt: number;
 }
 
-/** One tender page worth of data: get_tender, get_bidders, get_bid per bidder (max 16), get_ranking. */
+/** v0.2.0: a page of the on-chain tender index, newest first. */
+export async function listTenders(offset: number, limit: number): Promise<TenderList> {
+  return parseResponse(tenderListSchema, 'list_tenders', await read('list_tenders', [offset, limit], TTL.view));
+}
+
+/** v0.2.0: behaviour counters for an address, as funder and as bidder. */
+export async function getStanding(owner: string): Promise<Standing> {
+  return parseResponse(standingSchema, 'get_standing', await read('get_standing', [owner.toLowerCase()], TTL.view));
+}
+
+/**
+ * One tender page worth of data. On a v0.2.0 contract that is a single `get_tender_bundle` read.
+ * On v0.1.0 it is get_tender, get_bidders, get_ranking and one get_bid per bidder (max 16).
+ */
 export async function loadTenderBundle(funder: string, tenderId: string): Promise<TenderBundle> {
+  if (await hasFeature('tender_bundle')) {
+    const raw = await read('get_tender_bundle', [funder.toLowerCase(), tenderId], TTL.view);
+    const parsed = parseResponse(bundleSchema, 'get_tender_bundle', raw);
+    const bids = [...parsed.bids].sort((a, b) => a.index - b.index);
+    return { tender: parsed.tender, bids, ranking: parsed.ranking, fetchedAt: Date.now() };
+  }
+  return loadTenderBundleLegacy(funder, tenderId);
+}
+
+async function loadTenderBundleLegacy(funder: string, tenderId: string): Promise<TenderBundle> {
   const tender = await getTender(funder, tenderId);
   const [bidders, ranking] = await Promise.all([getBidders(funder, tenderId), getRanking(funder, tenderId)]);
   // rpcGate limits concurrency; this just fans out the (bounded) per-bidder reads.
@@ -131,6 +174,44 @@ export interface TxOutcome {
 const lower = (v: string) => v.toLowerCase();
 
 /**
+ * Studio v0.123 (Consensus v0.6) rejects a write that carries no `fees`. Every lifecycle write
+ * pays for one consensus round with this execution budget (0.1 GEN is a cap, not a charge: the
+ * unused part is refunded).
+ */
+export const EXECUTION_BUDGET_PER_ROUND = 100_000_000_000_000_000n;
+
+/** Which fee estimate a write needs. `withdraw` simulates the call so its native transfer is priced. */
+type FeeKind = 'standard' | 'withdraw';
+
+type FeeEstimator = Pick<GenLayerClient<typeof CHAIN>, 'estimateTransactionFees' | 'estimateTransactionFeesForWrite'>;
+
+/** The `fees` option of writeContract, built from an estimate. No legacy `gas` override is sent. */
+export async function estimateWriteFees(client: FeeEstimator, kind: FeeKind, account: Hex): Promise<TransactionFeeOptions> {
+  const standard = async () => {
+    const est = await client.estimateTransactionFees({ executionBudgetPerRound: EXECUTION_BUDGET_PER_ROUND });
+    return { distribution: est.distribution, feeValue: est.feeValue };
+  };
+  if (kind === 'standard') return standard();
+  try {
+    // withdraw_credit emits a native transfer; simulating it puts `messageAllocations` into the fees.
+    const est = await client.estimateTransactionFeesForWrite({
+      account: { address: account, type: 'json-rpc' },
+      address: contract,
+      functionName: 'withdraw_credit',
+      args: [],
+      value: 0n,
+    });
+    return {
+      distribution: est.distribution,
+      feeValue: est.feeValue,
+      ...(est.messageAllocations ? { messageAllocations: est.messageAllocations } : {}),
+    };
+  } catch {
+    return standard();
+  }
+}
+
+/**
  * A client whose account is the connected address and whose transactions are sent through the
  * wallet the user picked. genlayer-js routes eth_sendTransaction/eth_accounts through `provider`
  * and only falls back to window.ethereum when none is given; we always give one.
@@ -143,15 +224,18 @@ export function createWriter(provider: Eip1193Provider, account: string) {
     args: Array<string | bigint | number>,
     value: bigint | undefined,
     onProgress?: (p: TxProgress) => void,
+    feeKind: FeeKind = 'standard',
   ): Promise<TxOutcome> {
     onProgress?.({ stage: 'awaiting-wallet' });
     let hash: string;
     try {
+      const fees = await estimateWriteFees(client, feeKind, account as Hex);
       hash = (await client.writeContract({
         address: contract,
         functionName,
         args,
         value: value ?? 0n,
+        fees,
       })) as string;
     } catch (error) {
       onProgress?.({ stage: 'failed' });
@@ -192,7 +276,7 @@ export function createWriter(provider: Eip1193Provider, account: string) {
   return {
     address: lower(account),
     depositCredit: (valueWei: bigint, p?: (s: TxProgress) => void) => send('deposit_credit', [], valueWei, p),
-    withdrawCredit: (p?: (s: TxProgress) => void) => send('withdraw_credit', [], undefined, p),
+    withdrawCredit: (p?: (s: TxProgress) => void) => send('withdraw_credit', [], undefined, p, 'withdraw'),
     openTender: (a: OpenTenderArgs, p?: (s: TxProgress) => void) =>
       send(
         'open_tender',
@@ -215,6 +299,8 @@ export function createWriter(provider: Eip1193Provider, account: string) {
     cancelTender: (tenderId: string, p?: (s: TxProgress) => void) => send('cancel_tender', [tenderId], undefined, p),
     commitBid: (funder: string, tenderId: string, commitment: string, p?: (s: TxProgress) => void) =>
       send('commit_bid', [lower(funder), tenderId, commitment], undefined, p),
+    amendBid: (funder: string, tenderId: string, commitment: string, p?: (s: TxProgress) => void) =>
+      send('amend_bid', [lower(funder), tenderId, commitment], undefined, p),
     withdrawBid: (funder: string, tenderId: string, p?: (s: TxProgress) => void) =>
       send('withdraw_bid', [lower(funder), tenderId], undefined, p),
     revealBid: (

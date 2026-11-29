@@ -8,6 +8,7 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Gen } from '@/components/ui/Gen';
 import { ErrorState, Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { StandingCard } from '@/components/tender/StandingCard';
 import { TxPanel } from '@/components/wallet/TxPanel';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useLoad } from '@/hooks/useLoad';
@@ -108,6 +109,12 @@ export default function Credit() {
           </div>
         )}
       </Section>
+
+      {account && (
+        <Section title="Your track record">
+          <StandingCard owner={account} role="both" title="Your standing on this contract" />
+        </Section>
+      )}
 
       <Section title="Contract accounting">
         {accounting.loading ? (

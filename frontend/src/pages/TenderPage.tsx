@@ -6,6 +6,7 @@ import { BidsList } from '@/components/tender/BidsList';
 import { TenderStatusBadge } from '@/components/tender/Badges';
 import { PhaseStepper } from '@/components/tender/PhaseStepper';
 import { TenderActions } from '@/components/tender/TenderActions';
+import { StandingCard } from '@/components/tender/StandingCard';
 import { Overview, Ranking, Settlement } from '@/components/tender/TenderSections';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -131,7 +132,16 @@ export default function TenderPage() {
           active={tab}
           onChange={(id) => setSearch({ tab: id }, { replace: true })}
           tabs={[
-            { id: 'overview', label: 'Overview', content: <Overview tender={tender} account={account} /> },
+            {
+              id: 'overview',
+              label: 'Overview',
+              content: (
+                <div className="space-y-6">
+                  <Overview tender={tender} account={account} />
+                  <StandingCard owner={tender.funder} role="funder" title="Funder track record" />
+                </div>
+              ),
+            },
             {
               id: 'bids',
               label: 'Bids',

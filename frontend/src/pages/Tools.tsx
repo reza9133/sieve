@@ -5,9 +5,11 @@ import { CopyButton } from '@/components/ui/CopyButton';
 import { TextField } from '@/components/ui/Field';
 import { Notice } from '@/components/ui/Notice';
 import { FileHasher } from '@/components/tender/FileHasher';
+import { StandingCard } from '@/components/tender/StandingCard';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { computeCommitment, generateSalt } from '@/lib/commitment';
 import { downloadText } from '@/lib/download';
+import { computeFenceTag, fenceLines } from '@/lib/fence';
 import {
   exportRegistryJson,
   importRegistryJson,
@@ -206,6 +208,68 @@ const DURATIONS: Array<[string, number]> = [
   ['7 days', 604800],
 ];
 
+function StandingLookup() {
+  const [address, setAddress] = useState('');
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const error = address.trim() ? validateAddress(address) : null;
+  return (
+    <ToolCard title="Track record lookup" lead="See what the contract has counted for any address: tenders opened, awards, forfeited bonds, and bids won. Needs a contract at v0.2.0 or later.">
+      <form
+        className="flex flex-wrap items-end gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (address.trim() && !validateAddress(address)) setSubmitted(normalizeAddress(address));
+        }}
+      >
+        <div className="min-w-[16rem] flex-1">
+          <TextField label="Address" mono placeholder="0x…" value={address} onChange={(e) => setAddress(e.target.value)} error={error} />
+        </div>
+        <Button type="submit" disabled={!address.trim() || Boolean(error)}>
+          Look up
+        </Button>
+      </form>
+      {submitted && <StandingCard key={submitted} owner={submitted} role="both" title="Track record" />}
+    </ToolCard>
+  );
+}
+
+function FenceTagCalculator() {
+  const [req, setReq] = useState('');
+  const [prop, setProp] = useState('');
+  const [tag, setTag] = useState<string | null>(null);
+  const errors = { req: req ? validateHash(req) : null, prop: prop ? validateHash(prop) : null };
+  const ready = Boolean(req && prop && !errors.req && !errors.prop);
+  useEffect(() => {
+    let cancelled = false;
+    setTag(null);
+    if (ready) void computeFenceTag(normalizeHash(req), normalizeHash(prop)).then((t) => !cancelled && setTag(t));
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, req, prop]);
+  const lines = tag ? fenceLines(tag) : null;
+  return (
+    <ToolCard
+      title="Prompt fence tag"
+      lead="Validators quote the requirements and each proposal inside fenced blocks. The fence carries a tag derived from both document hashes, which a document cannot contain, so a proposal cannot forge a delimiter. Compute the tag for any pair of hashes."
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        <TextField label="Requirements SHA-256" mono placeholder="0x…" value={req} onChange={(e) => setReq(e.target.value)} error={errors.req} />
+        <TextField label="Proposal SHA-256" mono placeholder="0x…" value={prop} onChange={(e) => setProp(e.target.value)} error={errors.prop} />
+      </div>
+      {lines && (
+        <div className="surface space-y-1 p-4 text-sm">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="text-muted">Tag</span> <span className="mono">{tag}</span> <CopyButton value={tag ?? ''} />
+          </p>
+          <p className="mono break-all text-muted">{lines.begin}</p>
+          <p className="mono break-all text-muted">{lines.end}</p>
+        </div>
+      )}
+    </ToolCard>
+  );
+}
+
 function DeadlineConverter() {
   const [bidding, setBidding] = useState(3600);
   const [reveal, setReveal] = useState(3600);
@@ -282,6 +346,8 @@ export default function Tools() {
           <ToolCard title="File hasher" lead="Get the SHA-256 for a requirements or proposal file, in the 0x format the contract expects.">
             <FileHasher />
           </ToolCard>
+          <StandingLookup />
+          <FenceTagCalculator />
           <BackupTool />
           <DeadlineConverter />
         </div>

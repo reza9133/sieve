@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { SampleBanner } from '@/components/layout/SampleBanner';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { ConnectModal } from '@/components/wallet/ConnectModal';
 import { NetworkGuard } from '@/components/wallet/WalletButton';
@@ -26,6 +27,7 @@ export function Layout() {
         Skip to content
       </a>
       <Header />
+      <SampleBanner />
       <NetworkGuard />
       <main id="main" className="flex-1">
         <ErrorBoundary resetKey={location.pathname}>

@@ -21,11 +21,15 @@ const LIMITS: Array<{ title: string; body: ReactNode }> = [
   },
   {
     title: 'A funder can crowd out honest bidders',
-    body: 'The funder collects forfeited bonds, so a funder can fill bid slots with their own throwaway accounts for the price of time. Slots are capped at 16 and a funder cannot bid on their own tender, but a determined funder can still crowd others out. Choose tenders by the funder’s reputation.',
+    body: 'The funder collects forfeited bonds, so a funder can fill bid slots with their own throwaway accounts for the price of time. Slots are capped at 16 and a funder cannot bid on their own tender, but a determined funder can still crowd others out. Since v0.2.0 the footprint is visible: every funder’s sealed bids received, bids never revealed and bonds collected are counted on chain and shown on each tender page. That makes the pattern auditable. It does not prevent it, and a high share can also have innocent causes.',
   },
   {
     title: 'A bidder can hold slots for free',
     body: 'Withdrawing before bidding closes frees the bond but not the slot, so holding a slot costs only gas. A proposal that stays unreachable is excluded, not forfeited, so a throwaway bidder can occupy a slot until the review deadline.',
+  },
+  {
+    title: 'Prompt injection is contained, not eliminated',
+    body: 'Both documents are quoted into the validator prompt as untrusted data inside fences whose tag is derived from the documents’ own SHA-256 hashes, with invisible and bidirectional control characters removed first. A document cannot contain its own hash, so it cannot print a real delimiter. The model can still be talked into a wrong answer in ways no fence prevents, which is why only bounded findings count and any instruction attempt is flagged.',
   },
   {
     title: 'A funder with an unreachable document can delay, not punish',

@@ -1,4 +1,4 @@
-import { MAX_REVIEW_CALLS, MAX_SEMANTIC_ASSESSMENTS } from './constants';
+import { MAX_AMENDMENTS, MAX_REVIEW_CALLS, MAX_SEMANTIC_ASSESSMENTS } from './constants';
 import { phaseAt, type Phase } from './time';
 import type { Bid, Tender } from '@/chain/types';
 
@@ -63,6 +63,17 @@ export function canCommit(now: bigint, tender: Tender, bids: readonly Bid[], act
   if (actor.account === tender.funder) return no('A funder cannot bid on their own tender.');
   if (bids.some((b) => b.bidder === actor.account)) return no('You already committed a bid to this tender.');
   if (tender.bid_count >= tender.max_bids) return no('The tender is full.');
+  return ok;
+}
+
+/** v0.2.0: replace a still-sealed commitment before the commit deadline (slot and bond are kept). */
+export function canAmend(now: bigint, tender: Tender, myBid: Bid | undefined, actor: Actor, maxAmendments = MAX_AMENDMENTS): ActionState {
+  const gate = writeGate(actor);
+  if (gate) return gate;
+  if (!myBid) return no('You have no sealed bid on this tender.');
+  if (myBid.status !== 'committed') return no('Only a sealed, unrevealed bid can be amended.');
+  if (tender.status !== 'open' || now >= tender.commit_by) return no('Amending is only possible before bidding closes.');
+  if (myBid.amendments >= maxAmendments) return no(`You used all ${maxAmendments} amendments for this bid.`);
   return ok;
 }
 

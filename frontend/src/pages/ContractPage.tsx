@@ -4,6 +4,7 @@ import { getInfo } from '@/chain/sieveClient';
 import { GenLayerLogo } from '@/components/layout/Logos';
 import { PageHeader, Section } from '@/components/layout/PageHeader';
 import { Addr } from '@/components/ui/Addr';
+import { Badge } from '@/components/ui/Badge';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Gen } from '@/components/ui/Gen';
@@ -11,7 +12,7 @@ import { ErrorState, Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useLoad } from '@/hooks/useLoad';
-import { CONTRACT_VERSION, GENLAYER_DOCS_URL, GITHUB_URL, SOURCE_SHA256 } from '@/lib/constants';
+import { CONTRACT_VERSION, GENLAYER_DOCS_URL, GITHUB_URL, SOURCE_SHA256, isSupportedContractVersion } from '@/lib/constants';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -78,10 +79,10 @@ export default function ContractPage() {
           <ErrorState error={info.error} onRetry={info.reload} title="The Studionet RPC did not answer" />
         ) : i ? (
           <>
-            {i.version !== CONTRACT_VERSION && (
+            {!isSupportedContractVersion(i.version) && (
               <div className="mb-4">
                 <Notice kind="warning" title={`The contract reports version ${i.version}`}>
-                  This site was built for {CONTRACT_VERSION}. Field names or rules may have changed.
+                  This site was built for {CONTRACT_VERSION} (any 0.4.x). Field names or rules may have changed.
                 </Notice>
               </div>
             )}
@@ -113,6 +114,21 @@ export default function ContractPage() {
               <Row label="Settlement model">{i.settlement_model}</Row>
               <Row label="Forfeiture policy">{i.forfeiture_policy}</Row>
               <Row label="Decisive verdict policy">{i.decisive_verdict_policy}</Row>
+              <Row label="Features">
+                {i.features?.length ? (
+                  <span className="flex flex-wrap gap-1.5">
+                    {i.features.map((f) => (
+                      <Badge key={f} tone="accent">
+                        {f}
+                      </Badge>
+                    ))}
+                  </span>
+                ) : (
+                  <span className="text-muted">None advertised (a v0.1.0 contract)</span>
+                )}
+              </Row>
+              {i.max_amendments_per_bid !== undefined && <Row label="Amendments per sealed bid">Up to {i.max_amendments_per_bid}</Row>}
+              {i.max_list_page !== undefined && <Row label="Tender index page size">At most {i.max_list_page}</Row>}
             </dl>
           </>
         ) : null}

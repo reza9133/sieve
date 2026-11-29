@@ -27,7 +27,7 @@ const STEPS: Step[] = [
     title: 'Bidding: seal a bid',
     body: [
       'A bidder with enough credit posts the bond and commits a sealed bid. The commitment is a SHA-256 over the funder, tender, bidder, price, proposal URL, proposal hash and a secret salt. It is computed in the bidder’s browser.',
-      'Until the commit deadline a bidder can withdraw and get the bond back. The slot stays used. The funder cannot bid on their own tender, and each bidder gets one bid.',
+      'Until the commit deadline a bidder can withdraw and get the bond back (the slot stays used), or amend the sealed bid up to three times to fix a mistyped URL, hash or price without losing the slot or the bond. The funder cannot bid on their own tender, and each bidder gets one bid.',
     ],
   },
   {
@@ -45,7 +45,7 @@ const STEPS: Step[] = [
     title: 'Screening',
     body: [
       'For three days after the reveal deadline, the funder or the bid’s own bidder can ask validators to screen a revealed bid. Nobody else can, so a rival cannot burn another bid’s screening budget.',
-      'Validators fetch the committed requirements and the committed proposal and classify each requirement. Compliant bids pass the sieve. Noncompliant bids do not.',
+      'Validators fetch the committed requirements and the committed proposal and classify each requirement. Both documents are quoted inside fences whose tag is derived from their own hashes, so no document can forge a delimiter. Compliant bids pass the sieve. Noncompliant bids do not.',
     ],
   },
   {
@@ -53,7 +53,7 @@ const STEPS: Step[] = [
     stage: 'ranking',
     title: 'Finalize',
     body: [
-      'Anyone can finalize once every revealed bid has been screened or the review deadline has passed. Deterministic code picks the lowest compliant price. The earliest commitment wins a tie.',
+      'Anyone can finalize once every revealed bid has been screened or the review deadline has passed. Deterministic code picks the lowest compliant price. The earliest slot (the first sealed bid placed) wins a tie. Finalization also updates each address’s on-chain track record.',
       'Model prose never decides who wins. Only the per-requirement findings and the contract’s fixed rules do.',
     ],
   },

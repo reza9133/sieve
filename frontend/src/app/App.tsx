@@ -7,6 +7,7 @@ import { Layout } from './Layout';
 
 const Home = lazy(() => import('@/pages/Home'));
 const HowItWorks = lazy(() => import('@/pages/HowItWorks'));
+const Demo = lazy(() => import('@/pages/Demo'));
 const Explore = lazy(() => import('@/pages/Explore'));
 const NewTender = lazy(() => import('@/pages/NewTender'));
 const TenderPage = lazy(() => import('@/pages/TenderPage'));
@@ -27,6 +28,7 @@ export function App() {
               <Route element={<Layout />}>
                 <Route index element={<Home />} />
                 <Route path="how-it-works" element={<HowItWorks />} />
+                <Route path="demo" element={<Demo />} />
                 <Route path="explore" element={<Explore />} />
                 <Route path="tender/new" element={<NewTender />} />
                 <Route path="tender/:funder/:id" element={<TenderPage />} />

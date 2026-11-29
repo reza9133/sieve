@@ -17,7 +17,8 @@ import { useLoad } from '@/hooks/useLoad';
 import { useNow } from '@/hooks/useNow';
 import { computeCommitment, generateSalt } from '@/lib/commitment';
 import { downloadText } from '@/lib/download';
-import { canCommit, canReveal } from '@/lib/permissions';
+import { MAX_AMENDMENTS } from '@/lib/constants';
+import { canAmend, canCommit, canReveal } from '@/lib/permissions';
 import {
   loadRevealPackage,
   makeBackupJson,
@@ -47,8 +48,9 @@ function WindowNotice({ tender, now }: { tender: Tender; now: bigint }) {
 
 /* ----------------------------------------------------------------------------- commit */
 
-function CommitFlow({ tender, bids, now, onDone }: { tender: Tender; bids: Bid[]; now: bigint; onDone: () => void }) {
+function CommitFlow({ tender, bids, now, onDone, amend = false }: { tender: Tender; bids: Bid[]; now: bigint; onDone: () => void; amend?: boolean }) {
   const { account, chainReady } = useWallet();
+  const myBid = bids.find((b) => b.bidder === account);
   const credit = useLoad(() => getAvailableCredit(account ?? ''), [account], { enabled: Boolean(account) });
   const [price, setPrice] = useState('');
   const [url, setUrl] = useState('');
@@ -106,17 +108,19 @@ function CommitFlow({ tender, bids, now, onDone }: { tender: Tender; bids: Bid[]
     setConfirmed(false);
   }, [commitment]);
 
-  const gate = canCommit(now, tender, bids, { account, chainReady });
+  const gate = amend ? canAmend(now, tender, myBid, { account, chainReady }) : canCommit(now, tender, bids, { account, chainReady });
   const enoughCredit = credit.data !== null && credit.data >= tender.bond_wei;
   const blocked = !gate.enabled
     ? gate.reason
     : !pkg
       ? 'Fill in the price, proposal URL and proposal hash.'
-      : credit.data !== null && !enoughCredit
+      : !amend && credit.data !== null && !enoughCredit
         ? 'Your available credit is below the bond. Deposit more on the Credit page.'
-        : !confirmed
-          ? 'Back up your reveal data and tick the confirmation first.'
-          : null;
+        : pkg.commitment === myBid?.commitment.toLowerCase()
+          ? 'This is the commitment you already sealed. Change the price, URL, hash or salt first.'
+          : !confirmed
+            ? 'Back up your reveal data and tick the confirmation first.'
+            : null;
 
   const backup = (copy: boolean) => {
     if (!pkg) return;
@@ -130,8 +134,8 @@ function CommitFlow({ tender, bids, now, onDone }: { tender: Tender; bids: Bid[]
   if (committed) {
     return (
       <div className="space-y-4">
-        <Notice kind="success" title="Your sealed bid is recorded">
-          Come back during the reveal window to reveal it. Your backup is saved in this browser and in the file you downloaded.
+        <Notice kind="success" title={amend ? 'Your sealed bid is amended' : 'Your sealed bid is recorded'}>
+          {amend ? 'The new commitment replaced the old one. Your slot and bond are unchanged, and the old reveal data no longer works. ' : ''}Come back during the reveal window to reveal it. Your backup is saved in this browser and in the file you downloaded.
         </Notice>
         <WindowNotice tender={tender} now={now} />
         <Link className="text-accent underline underline-offset-4" to={`/tender/${tender.funder}/${encodeURIComponent(tender.tender_id)}`}>
@@ -143,6 +147,11 @@ function CommitFlow({ tender, bids, now, onDone }: { tender: Tender; bids: Bid[]
 
   return (
     <div className="space-y-8">
+      {amend && (
+        <Notice kind="info" title="Replace your sealed commitment">
+          Fix a mistyped URL, hash or price without losing your slot or bond. Enter the full corrected bid below. Only the new commitment goes on chain, and the old reveal data stops working. You can amend up to {MAX_AMENDMENTS} times before bidding closes ({myBid?.amendments ?? 0} used).
+        </Notice>
+      )}
       <WindowNotice tender={tender} now={now} />
       <div className="grid gap-6 md:grid-cols-2">
         <TextField label="Your price in GEN" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} error={errors.price} hint="Hidden until you reveal. The lowest compliant price wins." />
@@ -211,20 +220,22 @@ function CommitFlow({ tender, bids, now, onDone }: { tender: Tender; bids: Bid[]
       </div>
 
       <TxPanel
-        action="Commit sealed bid"
+        action={amend ? 'Amend sealed bid' : 'Commit sealed bid'}
         size="lg"
         blockedReason={blocked}
-        warnings={['You are locking the bond now. It is refunded unless you miss the reveal window or your proposal cannot be reproduced from its hash.']}
+        warnings={amend ? ['Your previous reveal data stops working the moment this lands. Keep the new backup safe.'] : ['You are locking the bond now. It is refunded unless you miss the reveal window or your proposal cannot be reproduced from its hash.']}
         summary={[
-          { label: 'Method', value: <code>commit_bid</code> },
+          { label: 'Method', value: <code>{amend ? 'amend_bid' : 'commit_bid'}</code> },
           { label: 'Tender', value: `${tender.tender_id} by ${tender.funder}` },
-          { label: 'Bond locked', value: formatGenSymbol(tender.bond_wei) },
+          { label: amend ? 'Bond' : 'Bond locked', value: amend ? 'Unchanged, already locked' : formatGenSymbol(tender.bond_wei) },
           { label: 'What goes on-chain', value: 'Only the commitment hash. Your price stays hidden.' },
           { label: 'Reveal window', value: `${formatUnix(tender.commit_by).local} to ${formatUnix(tender.reveal_by).local}` },
         ]}
         run={(w, p) => {
           if (pkg) saveRevealPackage(pkg);
-          return w.commitBid(tender.funder, tender.tender_id, pkg?.commitment ?? '', p);
+          return amend
+            ? w.amendBid(tender.funder, tender.tender_id, pkg?.commitment ?? '', p)
+            : w.commitBid(tender.funder, tender.tender_id, pkg?.commitment ?? '', p);
         }}
         onSuccess={() => {
           if (account) recordActivity(tender.funder, tender.tender_id, 'bid', tender.title);
@@ -387,7 +398,8 @@ export default function BidPage() {
   const { tender, bids } = bundle.data;
   const myBid = bids.find((b) => b.bidder === account);
   const requested = search.get('mode');
-  const mode = requested === 'reveal' || requested === 'commit' ? requested : myBid && myBid.status === 'committed' && now >= tender.commit_by ? 'reveal' : 'commit';
+  const mode = requested === 'reveal' || requested === 'commit' || requested === 'amend' ? requested : myBid && myBid.status === 'committed' && now >= tender.commit_by ? 'reveal' : 'commit';
+  const canShowAmend = Boolean(myBid && myBid.status === 'committed') || mode === 'amend';
 
   return (
     <>
@@ -406,6 +418,7 @@ export default function BidPage() {
           onChange={(id) => setSearch({ mode: id }, { replace: true })}
           tabs={[
             { id: 'commit', label: 'Commit a bid', content: <CommitFlow tender={tender} bids={bids} now={now} onDone={bundle.reload} /> },
+            ...(canShowAmend ? [{ id: 'amend', label: 'Amend your bid', content: <CommitFlow key="amend" amend tender={tender} bids={bids} now={now} onDone={bundle.reload} /> }] : []),
             { id: 'reveal', label: 'Reveal your bid', content: <RevealFlow tender={tender} myBid={myBid} now={now} onDone={bundle.reload} /> },
           ]}
         />

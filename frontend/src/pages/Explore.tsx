@@ -4,6 +4,7 @@ import { PageHeader, Section } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { shortAddress } from '@/components/ui/Addr';
 import { Badge } from '@/components/ui/Badge';
+import { TenderIndex } from '@/components/tender/TenderIndex';
 import { TextField } from '@/components/ui/Field';
 import { EmptyState, Notice } from '@/components/ui/Notice';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -35,8 +36,11 @@ export default function Explore() {
 
   return (
     <>
-      <PageHeader title="Find a tender" lead="Look a tender up by the funder's address and the tender id. Anyone who shares a tender gives you both, or a link that contains them." />
-      <Section>
+      <PageHeader title="Find a tender" lead="Browse every tender on the contract, newest first, or look one up by the funder's address and the tender id." />
+      <Section title="Latest tenders">
+        <TenderIndex />
+      </Section>
+      <Section title="Look one up">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
           <form onSubmit={submit} className="surface space-y-5 p-6" noValidate>
             <TextField
@@ -51,9 +55,9 @@ export default function Explore() {
             <Button type="submit">Open tender</Button>
           </form>
           <div className="space-y-4">
-            <Notice kind="info" title="Why there is no list of all tenders">
-              The contract has no view that lists tenders and emits no events that Sieve can rely on. A tender exists only under its
-              funder and id. This page keeps a list in your browser of the tenders you open, bid on or look up.
+            <Notice kind="info" title="Two ways in">
+              The index above is read straight from the contract (v0.2.0 and later). A lookup by funder and id works on every version,
+              and this page also keeps a list in your browser of the tenders you open, bid on or look up.
             </Notice>
             <div className="surface p-4 text-sm">
               <p className="font-medium">Share link format</p>

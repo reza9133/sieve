@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { getAccounting, getInfo } from '@/chain/sieveClient';
 import { GenLayerLogo } from '@/components/layout/Logos';
 import { Hero3D } from '@/components/three/Hero3D';
@@ -5,10 +6,18 @@ import { Badge } from '@/components/ui/Badge';
 import { LinkButton } from '@/components/ui/Button';
 import { Gen } from '@/components/ui/Gen';
 import { CountUp, Tilt } from '@/components/ui/Motion';
-import { ErrorState } from '@/components/ui/Notice';
+import { ErrorState, Notice } from '@/components/ui/Notice';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useLoad } from '@/hooks/useLoad';
+import { CONTRACT_VERSION, MILESTONE_FEATURES_VERSION } from '@/lib/constants';
+
+const NEW_IN_V2 = [
+  { title: 'A public tender index', body: 'Every tender is listed on chain, newest first, with status, budget and bid count. No more hunting for a funder address and an id.', to: '/explore', cta: 'Browse tenders' },
+  { title: 'Track records the contract keeps', body: 'Each address’s tenders, awards, never-revealed bids and collected bonds are counted by the contract itself, which makes slot crowding visible.', to: '/tools', cta: 'Look up an address' },
+  { title: 'Amend a sealed bid', body: 'Mistyped a URL or hash? Replace the commitment before bidding closes and keep your slot and your bond.', to: '/how-it-works', cta: 'How it works' },
+  { title: 'Fences a proposal cannot forge', body: 'Documents are quoted to validators inside fences tagged with their own hashes. A document cannot contain its own hash, so it cannot fake a delimiter.', to: '/security', cta: 'Read the limits' },
+];
 
 const VALUES = [
   {
@@ -67,6 +76,26 @@ function LiveStrip() {
   );
 }
 
+/** The hero badge shows what the configured contract really reports, not what this build hopes for. */
+function VersionBadge() {
+  const info = useLoad(getInfo, []);
+  return <Badge tone="warning">Studionet testnet, contract v{info.data?.version ?? CONTRACT_VERSION}</Badge>;
+}
+
+/** Honest until the new deployment is configured: the features below only exist on a v0.2.0 or later contract. */
+function DeploymentNote() {
+  const info = useLoad(getInfo, []);
+  if (!info.data || info.data.features?.includes('tender_index')) return null;
+  return (
+    <div className="mt-6">
+      <Notice kind="info" title={`The contract this site points at is v${info.data.version}`}>
+        The features below ship in v{MILESTONE_FEATURES_VERSION} and later (this build targets v{CONTRACT_VERSION}). Until the new deployment’s address is set (<code>VITE_SIEVE_ADDRESS</code>), the site works against the old contract and
+        hides what it cannot do. Turn on the sample data from the demo page to see everything.
+      </Notice>
+    </div>
+  );
+}
+
 export default function Home() {
   useDocumentTitle('');
   return (
@@ -74,7 +103,7 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div className="page grid items-center gap-6 pb-10 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pt-16">
           <div className="relative z-10">
-            <Badge tone="warning">Studionet testnet, contract v0.1.0</Badge>
+            <VersionBadge />
             <h1 className="mt-5 text-5xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl">Sealed bids in. The lowest compliant price out.</h1>
             <p className="mt-6 max-w-[48ch] text-lg leading-8 text-muted">
               Sieve runs sealed-bid reverse auctions on GenLayer. Validators screen every bid against the requirements, and deterministic code picks the lowest compliant price.
@@ -85,6 +114,9 @@ export default function Home() {
               </LinkButton>
               <LinkButton to="/explore" size="lg" variant="secondary">
                 Find a tender
+              </LinkButton>
+              <LinkButton to="/demo" size="lg" variant="ghost">
+                <span aria-hidden>▶</span> Watch the demo
               </LinkButton>
             </div>
             <p className="mt-6 flex items-center gap-3 text-sm text-muted">
@@ -115,6 +147,32 @@ export default function Home() {
             </Tilt>
           ))}
         </div>
+      </section>
+
+      <section className="page py-10" aria-labelledby="new-heading">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <Badge tone="accent">New in v{MILESTONE_FEATURES_VERSION}</Badge>
+            <h2 id="new-heading" className="mt-3 text-3xl font-bold sm:text-4xl">
+              A contract you can browse, audit and trust a little more
+            </h2>
+          </div>
+          <LinkButton to="/demo" variant="secondary">
+            See it in action
+          </LinkButton>
+        </div>
+        <DeploymentNote />
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {NEW_IN_V2.map((item) => (
+            <li key={item.title} className="surface flex flex-col p-5 transition-shadow hover:shadow-lift">
+              <h3 className="text-lg font-semibold">{item.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-6 text-muted">{item.body}</p>
+              <Link to={item.to} className="mt-4 text-sm text-accent underline underline-offset-4">
+                {item.cta}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="page py-12 lg:pt-24">

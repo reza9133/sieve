@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Bid, Tender } from '@/chain/types';
 import { Addr, HashText } from '@/components/ui/Addr';
+import { Badge } from '@/components/ui/Badge';
 import { Gen, UntrustedText } from '@/components/ui/Gen';
 import { EmptyState } from '@/components/ui/Notice';
 import { UntrustedUrl } from '@/components/ui/UntrustedUrl';
@@ -59,6 +60,11 @@ export function BidsList({ tender, bids, now, actor, onChanged }: Props) {
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-sm font-semibold">{bid.index + 1}</span>
                 <Addr address={bid.bidder} you={mine} />
                 <BidStatusBadge status={bid.status} />
+                {bid.amendments > 0 && (
+                  <Badge title="The bidder replaced its sealed commitment before the commit deadline. The slot and bond are unchanged.">
+                    Amended {bid.amendments}×
+                  </Badge>
+                )}
               </div>
               <p className="font-display text-xl font-semibold">{bid.revealed_at > 0n ? <Gen wei={bid.price} /> : <span className="text-muted">Price sealed</span>}</p>
             </div>

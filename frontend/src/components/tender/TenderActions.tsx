@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
+import { hasFeature } from '@/chain/sieveClient';
 import type { Bid, Tender } from '@/chain/types';
 import { LinkButton } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { TxPanel } from '@/components/wallet/TxPanel';
+import { useLoad } from '@/hooks/useLoad';
 import {
+  canAmend,
   canCancel,
   canCommit,
   canFinalize,
@@ -50,6 +53,8 @@ export function TenderActions({ tender, bids, now, actor, onChanged }: Props) {
   const myBid = bids.find((b) => b.bidder === actor.account);
   const commit = canCommit(now, tender, bids, actor);
   const withdraw = canWithdrawBid(now, tender, myBid, actor);
+  const amendSupported = useLoad(() => hasFeature('amend_bid'), []);
+  const amend = canAmend(now, tender, myBid, actor);
   const reveal = canReveal(now, tender, myBid, actor);
   const cancel = canCancel(now, tender, actor);
   const finalize = canFinalize(now, tender, bids);
@@ -82,6 +87,15 @@ export function TenderActions({ tender, bids, now, actor, onChanged }: Props) {
           <ActionRow title="Reveal your bid" description="Show your price, proposal URL, hash and salt during the reveal window. Missing it forfeits your bond to the funder." state={reveal}>
             {reveal.enabled && <LinkButton to={`${bidPath}?mode=reveal`}>Reveal my bid</LinkButton>}
           </ActionRow>
+          {amendSupported.data === true && myBid.status === 'committed' && (
+            <ActionRow
+              title="Amend your sealed bid"
+              description="Mistyped a URL or hash? Replace the sealed commitment before bidding closes. Your slot and bond stay as they are."
+              state={amend}
+            >
+              {amend.enabled && <LinkButton to={`${bidPath}?mode=amend`} variant="secondary">Amend my bid</LinkButton>}
+            </ActionRow>
+          )}
           <ActionRow title="Withdraw your bid" description="Take back the sealed bid and its bond before bidding closes. The slot stays used." state={withdraw}>
             {actor.account && withdraw.enabled && (
               <TxPanel
