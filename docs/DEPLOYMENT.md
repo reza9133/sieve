@@ -52,7 +52,7 @@ Reports are written to `reports/live-e2e-<timestamp>.md` and `.json`. Since the 
 
 ## 5. Point the frontend at v0.4.0
 
-After the deployment succeeds, set the new address in `frontend/src/lib/constants.ts` (`DEFAULT_SIEVE_ADDRESS`) or in the host's `VITE_SIEVE_ADDRESS`, rebuild, and publish. Until then the site keeps working against the v0.1.0 contract and says so on the home page; it detects what a contract can do from `get_info().features`.
+The v0.4.0 address `0x7E3578f89569956dD839d8b94cc1C7Cc7343b606` is already set as `DEFAULT_SIEVE_ADDRESS` in `frontend/src/lib/constants.ts`. After any future redeployment, change it there (or set `VITE_SIEVE_ADDRESS` on the host), rebuild, and publish. A `VITE_SIEVE_ADDRESS` set on the host overrides the default, so remove or update a stale one. The site detects what a contract can do from `get_info().features` and says so on the home page if it points at a contract without the v0.2.0 features.
 
 To re-record the demo video after any UI change: `npm run build && CHROME_PATH=/path/to/chrome npm run demo:record && npm run build` in `frontend/` (needs `ffmpeg`).
 
@@ -66,7 +66,7 @@ The app uses client-side routes, so the host must serve `index.html` for unknown
 | Build command | `npm run build` |
 | Output directory | `dist` |
 | Environment variable | `NODE_VERSION=22` (or rely on `frontend/.nvmrc`) |
-| Optional | `VITE_SIEVE_ADDRESS`, `VITE_RPC_URL` (see `frontend/.env.example`) |
+| Optional | `VITE_SIEVE_ADDRESS` (leave unset to use the default v0.4.0 address), `VITE_RPC_URL` (see `frontend/.env.example`) |
 
 On Cloudflare Pages, a project with no `404.html` already falls back to `index.html`. With Workers static assets, set `not_found_handling` to `single-page-application`. After the final domain is known, replace the relative social-image URLs in `frontend/index.html` with absolute ones.
 

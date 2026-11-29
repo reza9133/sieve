@@ -121,6 +121,6 @@ npm run build      # production build into frontend/dist
 
 ## Deployment status
 
-Sieve v0.4.0 (source SHA-256 `6aae99957064d65b194b1637de722229148558183d549fe8ecbaf5eef7dae867`) is ready to deploy on Studio v0.123; its address and live report are recorded in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) once the Codespace run has been done. The accepted v0.1.0 deployment stays live and unchanged (it was deployed on the previous Studionet runtime).
+Sieve v0.4.0 (source SHA-256 `6aae99957064d65b194b1637de722229148558183d549fe8ecbaf5eef7dae867`) is deployed on GenLayer Studionet (Studio v0.123) at `0x7E3578f89569956dD839d8b94cc1C7Cc7343b606` ([explorer](https://explorer-studio.genlayer.com/address/0x7E3578f89569956dD839d8b94cc1C7Cc7343b606)). The live end-to-end run against it passed 109 of 109 checks: [reports/live-e2e-20261129T173106Z.md](reports/live-e2e-20261129T173106Z.md). The frontend points at this address by default (`DEFAULT_SIEVE_ADDRESS` in `frontend/src/lib/constants.ts`). The deployment records are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-Sieve v0.1.0 is deployed on GenLayer Studionet at `0x96e10D188e503d3a3Ac0002966480F4bd921e81a` ([explorer](https://explorer-studio.genlayer.com/address/0x96e10D188e503d3a3Ac0002966480F4bd921e81a)). Source SHA-256 of `contracts/sieve.py`: `f7fad4c45626ed74dff33bc5256905acbdb1b5c9ec414b415dafe3371986a036`. The deployment record and the live-run report belong in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The earlier v0.1.0 deployment (`0x96e10D188e503d3a3Ac0002966480F4bd921e81a`, source SHA-256 `f7fad4c45626ed74dff33bc5256905acbdb1b5c9ec414b415dafe3371986a036`) was made on the previous Studionet runtime. It is kept only as a historical record and the site no longer uses it.
