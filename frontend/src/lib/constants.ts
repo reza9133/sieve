@@ -33,7 +33,7 @@ export const SUPPORTED_VERSION_PREFIX = '0.4.';
 export const MILESTONE_FEATURES_VERSION = '0.2.0';
 /** True for any 0.4.x contract; features are still detected through get_info().features. */
 export const isSupportedContractVersion = (version: string): boolean => version.startsWith(SUPPORTED_VERSION_PREFIX);
-export const DEFAULT_SIEVE_ADDRESS = '0x96e10D188e503d3a3Ac0002966480F4bd921e81a';
+export const DEFAULT_SIEVE_ADDRESS = '0x7E3578f89569956dD839d8b94cc1C7Cc7343b606';
 export const EXPLORER_BASE = 'https://explorer-studio.genlayer.com';
 export const GITHUB_URL = 'https://github.com/reza9133/sieve';
 export const X_URL = 'https://x.com/amirhp771';

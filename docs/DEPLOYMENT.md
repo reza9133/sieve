@@ -80,14 +80,13 @@ On Cloudflare Pages, a project with no `404.html` already falls back to `index.h
 
 ## Deployment record, v0.4.0
 
-Fill this in after `scripts/run_live_e2e.sh --deploy`.
 
 | Field | Value |
 | --- | --- |
 | Version | 0.4.0 |
-| Address | _(from the deploy step)_ |
+| Address | [`0x7E3578f89569956dD839d8b94cc1C7Cc7343b606`](https://explorer-studio.genlayer.com/address/0x7E3578f89569956dD839d8b94cc1C7Cc7343b606) |
 | Source SHA-256 | `6aae99957064d65b194b1637de722229148558183d549fe8ecbaf5eef7dae867` |
-| Live report | _(reports/live-e2e-<timestamp>.md)_ |
+| Live report | [`reports/live-e2e-20261129T173106Z.md`](../reports/live-e2e-20261129T173106Z.md) (109/109 checks passed) |
 
 ## Deployment record, v0.1.0
 
