@@ -4,7 +4,7 @@ import { PageHeader, Section } from '@/components/layout/PageHeader';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Notice } from '@/components/ui/Notice';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { VALUE_TRANSFER_DOCS_URL } from '@/lib/constants';
+import { CONTRACT_VERSION, VALUE_TRANSFER_DOCS_URL } from '@/lib/constants';
 
 const LIMITS: Array<{ title: string; body: ReactNode }> = [
   {
@@ -65,7 +65,7 @@ export default function Security() {
       />
       <Section>
         <Notice kind="warning" title="Studionet is a test network">
-          Contract v0.1.0 is deployed on GenLayer Studionet. Test GEN has no value. Treat everything here as an
+          Contract v{CONTRACT_VERSION} is deployed on GenLayer Studionet. Test GEN has no value. Treat everything here as an
           experiment.
         </Notice>
       </Section>

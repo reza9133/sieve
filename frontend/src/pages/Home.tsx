@@ -89,7 +89,7 @@ function DeploymentNote() {
   return (
     <div className="mt-6">
       <Notice kind="info" title={`The contract this site points at is v${info.data.version}`}>
-        The features below ship in v{MILESTONE_FEATURES_VERSION} and later (this build targets v{CONTRACT_VERSION}). Until the new deployment’s address is set (<code>VITE_SIEVE_ADDRESS</code>), the site works against the old contract and
+        The features below ship in v{MILESTONE_FEATURES_VERSION} and later (this build targets v{CONTRACT_VERSION}). This site is pointed at a contract that does not advertise them (an old deployment, or a stale <code>VITE_SIEVE_ADDRESS</code>), so it works against that contract and
         hides what it cannot do. Turn on the sample data from the demo page to see everything.
       </Notice>
     </div>
