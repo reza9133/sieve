@@ -1,7 +1,7 @@
 # Sieve frontend notes
 
 Frontend for the Sieve sealed-bid reverse auction on GenLayer Studionet.
-Built for contract v0.4.0 (source SHA-256 `6aae9995…e867`; any 0.4.x contract is accepted, and the v0.2.0 features are still detected through `get_info().features`). Every write sends Consensus v0.6 `fees` (see `estimateWriteFees` in `src/chain/sieveClient.ts`). It also works against the v0.1.0 deployment at `0x96e10D188e503d3a3Ac0002966480F4bd921e81a` (source SHA-256 `f7fad4c4…a036`): every v0.2.0 call is guarded by `get_info().features` and falls back to the v0.1.0 reads.
+Built for contract v0.4.0 (source SHA-256 `6aae9995…e867`; any 0.4.x contract is accepted, and the v0.2.0 features are still detected through `get_info().features`). Every write sends Consensus v0.6 `fees` (see `estimateWriteFees` in `src/chain/sieveClient.ts`). The default deployment is v0.4.0 at `0x7E3578f89569956dD839d8b94cc1C7Cc7343b606` (`DEFAULT_SIEVE_ADDRESS`). It also still works against the old v0.1.0 deployment at `0x96e10D188e503d3a3Ac0002966480F4bd921e81a` (source SHA-256 `f7fad4c4…a036`): every v0.2.0 call is guarded by `get_info().features` and falls back to the v0.1.0 reads.
 
 ## How to run
 
@@ -24,7 +24,7 @@ Deploying `dist/` needs a host that serves `index.html` for unknown paths (the a
 
 | Name | Default | Purpose |
 | --- | --- | --- |
-| `VITE_SIEVE_ADDRESS` | the v0.1.0 deployment | Contract address the app reads and writes. |
+| `VITE_SIEVE_ADDRESS` | the v0.4.0 deployment (`DEFAULT_SIEVE_ADDRESS`) | Contract address the app reads and writes. Overrides the default when set, so leave it unset unless you mean a different deployment. |
 | `VITE_RPC_URL` | the genlayer-js `studionet` value | Read RPC. Wallet writes go through the wallet's own RPC for chain 61999. |
 
 ## Pages
