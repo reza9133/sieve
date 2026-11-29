@@ -13,7 +13,7 @@ from scripts.sieve_tools import commitment as client_commitment  # noqa: E402
 from scripts.sieve_tools import sha256_hex  # noqa: E402
 
 CONTRACT = "contracts/sieve.py"
-RUNNER = "v0.2.16"
+RUNNER = "v0.6.0-rc16"
 NOW = "2026-10-01T12:00:00Z"
 NOW_TS = int(datetime(2026, 10, 1, 12, 0, tzinfo=timezone.utc).timestamp())
 HOUR = 3600
@@ -167,7 +167,7 @@ def serve(direct_vm, specs, requirements=REQUIREMENTS, req_url=REQ_URL):
     for spec in specs:
         direct_vm.mock_web(spec.url, {"status": 200, "body": spec.content})
         direct_vm.mock_llm(
-            PROMPT_HEAD + r".*BEGIN_UNTRUSTED_PROPOSAL\n[^\n]*" + spec.marker,
+            PROMPT_HEAD + r".*BEGIN_UNTRUSTED_PROPOSAL#[0-9a-f]{16}\n[^\n]*" + spec.marker,
             spec.verdict_json(),
         )
 

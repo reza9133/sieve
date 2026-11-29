@@ -3,7 +3,8 @@
 
 Run it from a GitHub Codespace (or any machine with internet access):
 
-    python scripts/live_e2e.py --address 0x96e10D188e503d3a3Ac0002966480F4bd921e81a
+    python scripts/live_e2e.py --deploy              # deploy v0.4.0 and run everything
+    python scripts/live_e2e.py --address 0xYourV040  # or run against a deployed contract
 
 It drives one complete tender through the real network with real validators and a real
 LLM: sealed commitments, reveals, validator screening of five bids (one compliant and
@@ -11,6 +12,15 @@ cheapest, one non-compliant, one prompt-injection attempt, one whose hosted byte
 match its commitment), a bidder who never reveals, finalization, and native-GEN
 withdrawals. Everything it asserts is read back from the contract, not inferred from
 transaction receipts. A Markdown and JSON report is written to ./reports/.
+
+Studio v0.123 (Consensus v0.6) charges every deploy and write a transaction fee, so each one
+carries an explicit ``fees`` object, and every test account holds a 1 GEN fee buffer on top of its
+budget or bond. A withdrawing caller pays that fee from its own native balance, so the
+withdrawal check is ``gained == credit - net_fee``.
+
+The v0.2.0 milestone adds live checks for the on-chain tender index, the one-call tender bundle, the
+per-address standing counters, sealed-bid amendment (alpha seals a mistyped commitment and
+repairs it with amend_bid), and a proposal that prints forged prompt fences.
 
 The fixture documents under fixtures/live/ must be reachable over public HTTPS because
 the validators fetch them. The script derives commit-pinned raw.githubusercontent.com
@@ -70,7 +80,12 @@ EXPECTED_STATUS = {
     "delta": "noncompliant",
     "foxtrot": "disqualified",
 }
-MIN_RPC_GAP_SECONDS = 1.2  # Studionet allows 60 requests per minute per IP
+REQUIRED_FEATURES = ["tender_index", "standing", "tender_bundle", "amend_bid", "hash_bound_fences"]
+MIN_RPC_GAP_SECONDS = 1.5  # Studionet allows 60 requests per minute per IP; stay well below it
+FEE_BUFFER = GEN  # v0.6 transaction fees are paid from native GEN; every test account keeps 1 GEN
+MAX_NET_FEE = 10**16  # a settled call may cost at most 0.01 GEN net of the unused-fee refund
+BALANCE_SETTLE_SECONDS = 8  # poll interval while a balance settles after a withdrawal
+MAX_ATTEMPTS = 4  # transient RPC failures (rate limit, bad gateway, timeout) are retried
 
 
 def utc_now() -> str:
@@ -210,12 +225,23 @@ class GenLayerChain(Chain):
         self._last_rpc = time.monotonic()
 
     def _rpc(self, method: str, params: list) -> Any:
-        self._throttle()
+        """JSON-RPC call that waits out rate limits and transient gateway errors."""
+        for attempt in range(MAX_ATTEMPTS):
+            self._throttle()
+            try:
+                return self._rpc_once(method, params)
+            except ChainError as error:
+                if attempt == MAX_ATTEMPTS - 1 or not self._transient(error):
+                    raise
+                time.sleep(5 * (attempt + 1))
+        raise ChainError(f"{method}: unreachable")  # pragma: no cover - loop always returns or raises
+
+    def _rpc_once(self, method: str, params: list) -> Any:
         body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
         request = urllib.request.Request(
             self.rpc_url, data=body,
             headers={"content-type": "application/json", "accept": "application/json",
-                     "user-agent": "sieve-live-e2e/0.1 (+python-urllib)"},
+                     "user-agent": "sieve-live-e2e/0.4 (+python-urllib)"},
         )
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
@@ -312,8 +338,9 @@ class GenLayerChain(Chain):
     @staticmethod
     def _transient(error: Exception) -> bool:
         text = str(error)
-        return any(marker in text for marker in ("502", "503", "504", "Bad gateway", "invalid JSON",
-                                                 "timed out", "Connection"))
+        return any(marker in text for marker in (
+            "429", "502", "503", "504", "Bad gateway", "Too Many Requests", "rate limit",
+            "Rate limit", "invalid JSON", "timed out", "Connection", "cannot reach"))
 
     @staticmethod
     def _field(receipt: Any, *names: str) -> str:
@@ -323,22 +350,40 @@ class GenLayerChain(Chain):
                 return str(getattr(value, "name", value))
         return ""
 
+    def _write_fees(self, name: str, function: str, args: list, value: int) -> Any:
+        """Consensus v0.6 fees for one write.
+
+        The write is first simulated so that message allocations (for example the native transfer
+        of ``withdraw_credit``) are priced. When the simulation fails or reverts (an expected-revert
+        call, or a node that cannot simulate), the generic estimate is used instead.
+        """
+        self._throttle()
+        try:
+            return self.client.estimate_transaction_fees_for_write(
+                address=self.contract, function_name=function, account=self.accounts[name],
+                args=args, value=value,
+            )
+        except Exception:  # noqa: BLE001
+            self._throttle()
+            return self.client.estimate_transaction_fees()
+
     def write(self, name: str, function: str, args: list, value: int = 0,
               label: str = "", expect: str = "success") -> TxRecord:
         record = TxRecord(label or function, self.address(name), function, expected=expect)
         started = time.monotonic()
         try:
             tx_hash = ""
-            for attempt in range(4):
+            fees = self._write_fees(name, function, args, value)
+            for attempt in range(MAX_ATTEMPTS):
                 self._throttle()
                 try:
                     tx_hash = self.client.write_contract(
                         address=self.contract, function_name=function, account=self.accounts[name],
-                        args=args, value=value,
+                        args=args, value=value, fees=fees,
                     )
                     break
                 except Exception as error:  # noqa: BLE001
-                    if attempt == 3 or not self._transient(error):
+                    if attempt == MAX_ATTEMPTS - 1 or not self._transient(error):
                         raise
                     time.sleep(5 * (attempt + 1))
             record.tx_hash = str(tx_hash)
@@ -356,21 +401,42 @@ class GenLayerChain(Chain):
         return record
 
     def read(self, function: str, args: list) -> Any:
-        for attempt in range(4):
+        for attempt in range(MAX_ATTEMPTS):
             self._throttle()
             try:
                 return self.client.read_contract(address=self.contract, function_name=function,
                                                  args=args)
             except Exception as error:  # noqa: BLE001
-                if attempt == 3 or not self._transient(error):
+                if attempt == MAX_ATTEMPTS - 1 or not self._transient(error):
                     raise
                 time.sleep(5 * (attempt + 1))
 
     # ---- deployment (best effort convenience)
     def deploy(self, code: str) -> str:
+        """Deploy with explicit Consensus v0.6 fees; a deployment that errored is fatal."""
         self._throttle()
-        tx_hash = str(self.client.deploy_contract(code=code, args=[], account=self.accounts["funder"]))
+        fees = self.client.estimate_transaction_fees()
+        tx_hash = ""
+        for attempt in range(MAX_ATTEMPTS):
+            self._throttle()
+            try:
+                tx_hash = str(self.client.deploy_contract(
+                    code=code, args=[], account=self.accounts["funder"], fees=fees,
+                ))
+                break
+            except Exception as error:  # noqa: BLE001
+                if attempt == MAX_ATTEMPTS - 1 or not self._transient(error):
+                    raise
+                time.sleep(5 * (attempt + 1))
         receipt = self._wait(tx_hash)
+        self._dump_receipt(tx_hash, receipt)
+        outcome, evidence = self._execution_outcome(receipt)
+        if outcome == "FINISHED_WITH_ERROR":
+            raise ChainError(
+                f"Deployment {tx_hash} finished with an error ({evidence}). Studio v0.123 / GenVM v0.4 "
+                "rejects a contract whose header or runner hash is not the pinned v0.6.0-rc16 one; "
+                "run python scripts/preflight.py and inspect the receipt in .live/receipts/."
+            )
         found = _find_address(receipt)
         if not found:
             raise ChainError(
@@ -515,11 +581,33 @@ class Scenario:
     def credit(self, name: str) -> int:
         return int(self.view("get_available_credit", [self.chain.address(name)]))
 
-    def commitment_for(self, bidder: str) -> str:
+    def commitment_for(self, bidder: str, salt: str | None = None) -> str:
         item = self.fixtures["foxtrot_promised" if bidder == "foxtrot" else bidder]
         url = self.fixtures[bidder]["url"]
         return make_commitment(self.funder, self.tender_id, self.chain.address(bidder),
-                               PRICES[bidder], url, item["hash"], self.salts[bidder])
+                               PRICES[bidder], url, item["hash"], salt or self.salts[bidder])
+
+    def mistyped_salt(self, bidder: str) -> str:
+        """A salt that is valid but is not the one the bidder will reveal with."""
+        wrong = self.salts[bidder][::-1]
+        return wrong if wrong != self.salts[bidder] else wrong[1:] + "x"
+
+    # ---- v0.2.0 reads
+    def standing(self, name: str) -> dict:
+        record = self.view("get_standing", [self.chain.address(name)])
+        return {key: int(value) for key, value in record.items() if key != "owner"}
+
+    def find_in_index(self, max_pages: int = 5) -> dict | None:
+        """Find this run's tender in the on-chain index (other users may add tenders too)."""
+        for page_number in range(max_pages):
+            page = self.view("list_tenders", [page_number * 20, 20])
+            for entry in page["entries"]:
+                if (entry["funder"].lower() == self.funder.lower()
+                        and entry["tender_id"] == self.tender_id):
+                    return entry
+            if not page["has_more"]:
+                break
+        return None
 
     def revert_check(self, section: str, name: str, who: str, function: str, args: list,
                      value: int = 0) -> None:
@@ -547,9 +635,12 @@ class Scenario:
 
     # ---- phases
     def funding_needs(self) -> dict:
-        needs = {"funder": BUDGET + 2 * BOND}
+        # Every account also keeps FEE_BUFFER of native GEN: v0.6 transaction fees are paid from it,
+        # including by expected-revert calls and by withdraw_credit.
+        needs = {"funder": BUDGET + 2 * BOND + FEE_BUFFER}
         for name in BIDDERS:
-            needs[name] = BOND + 10**14
+            needs[name] = BOND + 10**14 + FEE_BUFFER
+        needs["stranger"] = FEE_BUFFER
         return needs
 
     def print_funding_plan(self) -> None:
@@ -564,6 +655,11 @@ class Scenario:
             self.state["baseline"] = {k: int(accounting[k]) for k in
                                       ("total_credits", "total_locked_budgets", "total_locked_bonds",
                                        "accounted_liabilities")}
+            # Throwaway accounts are reused between runs, so standing is judged by change.
+            self.state["v020_baseline"] = {
+                "tender_count": int(self.view("get_tender_count")),
+                "standing": {name: self.standing(name) for name in ["funder", *BIDDERS]},
+            }
             self.save()
         return self.state["baseline"]
 
@@ -617,6 +713,14 @@ class Scenario:
                           tender["budget_wei"])
         self.report.check(section, "funder credit fully allocated", self.credit("funder") == 0, 0,
                           self.credit("funder"))
+        count = int(self.view("get_tender_count"))
+        base_count = self.state["v020_baseline"]["tender_count"]
+        self.report.check(section, "on-chain tender count grew by this tender (>= 1)",
+                          count >= base_count + 1, f">= {base_count + 1}", count)
+        entry = self.find_in_index()
+        self.report.check(section, "tender appears in the on-chain index (list_tenders)",
+                          entry is not None and entry["status"] == "open", "listed as open",
+                          entry["status"] if entry else "not found")
         self.report.sections[section] = {"tender": tender}
 
     def phase_commit(self) -> None:
@@ -628,8 +732,29 @@ class Scenario:
             self.tx(name, "deposit_credit", [], value=BOND, label=f"{name} deposits bond",
                     section=section)
             self.require_time_before("commit_by", 45, "committing bids")
-            self.tx(name, "commit_bid", [self.funder, self.tender_id, self.commitment_for(name)],
-                    label=f"{name} commits sealed bid", section=section)
+            if name == "alpha":
+                # v0.2.0: alpha seals a mistyped commitment on purpose and repairs it below.
+                commitment = self.commitment_for(name, salt=self.mistyped_salt(name))
+                label = "alpha commits a mistyped sealed bid"
+            else:
+                commitment = self.commitment_for(name)
+                label = f"{name} commits sealed bid"
+            self.tx(name, "commit_bid", [self.funder, self.tender_id, commitment], label=label,
+                    section=section)
+        self.require_time_before("commit_by", 120, "amending alpha's sealed bid")
+        before = self.bid("alpha")
+        self.tx("alpha", "amend_bid", [self.funder, self.tender_id, self.commitment_for("alpha")],
+                label="alpha repairs its sealed bid (amend_bid)", section=section)
+        after = self.bid("alpha")
+        self.report.check(section, "amend_bid replaced the commitment",
+                          after["commitment"] == self.commitment_for("alpha")
+                          and after["commitment"] != before["commitment"],
+                          self.commitment_for("alpha"), after["commitment"])
+        self.report.check(section, "amend_bid counted once, slot and bond untouched",
+                          (int(after["amendments"]), int(after["index"]), int(after["bond_wei"]))
+                          == (1, int(before["index"]), BOND),
+                          f"(1, {before['index']}, {BOND})",
+                          (after["amendments"], after["index"], after["bond_wei"]))
         self.state["committed"] = True
         self.save()
         tender = self.tender()
@@ -652,6 +777,11 @@ class Scenario:
                            self.salts["alpha"]])
         self.revert_check(section, "stranger cannot screen", "stranger", "review_bid",
                           [self.funder, self.tender_id, self.chain.address("alpha")])
+        self.revert_check(section, "stranger cannot amend a bid they never sealed", "stranger",
+                          "amend_bid", [self.funder, self.tender_id,
+                                        self.commitment_for("bravo", salt=self.mistyped_salt("bravo"))])
+        self.revert_check(section, "amending to an identical commitment", "alpha", "amend_bid",
+                          [self.funder, self.tender_id, self.commitment_for("alpha")])
 
     def phase_reveal(self) -> None:
         section = "4. Reveal"
@@ -660,6 +790,14 @@ class Scenario:
         self.chain.sleep_until(self.state["commit_by"] + 5, "the commit window to close")
         self.revert_check(section, "late commitment after the deadline", "stranger", "commit_bid",
                           [self.funder, self.tender_id, self.commitment_for("alpha")])
+        self.revert_check(section, "amend_bid after the commit deadline", "alpha", "amend_bid",
+                          [self.funder, self.tender_id,
+                           self.commitment_for("alpha", salt=self.mistyped_salt("alpha"))])
+        self.revert_check(section, "the superseded (mistyped) commitment cannot be revealed",
+                          "alpha", "reveal_bid",
+                          [self.funder, self.tender_id, PRICES["alpha"],
+                           self.fixtures["alpha"]["url"], self.fixtures["alpha"]["hash"],
+                           self.mistyped_salt("alpha")])
         wrong = self.salts["bravo"][::-1]
         self.revert_check(section, "reveal with a wrong salt", "bravo", "reveal_bid",
                           [self.funder, self.tender_id, PRICES["bravo"],
@@ -775,6 +913,74 @@ class Scenario:
         self.report.sections[section] = {"tender": tender, "accounting": accounting,
                                          "expected_credit": expected_credit}
 
+    def phase_v020(self) -> None:
+        section = "6b. v0.4.0 index, bundle and standing"
+        tender = self.tender()
+        entry = self.find_in_index()
+        self.report.check(section, "index entry reflects the finalized tender",
+                          entry is not None and entry["status"] == "finalized"
+                          and int(entry["award_price"]) == PRICES["bravo"]
+                          and int(entry["bid_count"]) == 6,
+                          f"finalized, award {PRICES['bravo']}, 6 bids",
+                          entry and (entry["status"], entry["award_price"], entry["bid_count"]))
+        capped = self.view("list_tenders", [0, 1000])
+        self.report.check(section, "list_tenders caps the page size",
+                          len(capped["entries"]) <= 20, "<= 20", len(capped["entries"]))
+
+        bundle = self.view("get_tender_bundle", [self.funder, self.tender_id])
+        self.report.check(section, "bundle tender equals get_tender", bundle["tender"] == tender,
+                          "equal", "equal" if bundle["tender"] == tender else "DIFFERENT")
+        singles = [self.bid(name) for name in BIDDERS]
+        by_bidder = {b["bidder"].lower(): b for b in bundle["bids"]}
+        same = (len(bundle["bids"]) == 6
+                and all(by_bidder.get(single["bidder"].lower()) == single for single in singles))
+        self.report.check(section, "bundle bids equal the six get_bid reads", same, "equal",
+                          "equal" if same else "DIFFERENT")
+        ranking = self.view("get_ranking", [self.funder, self.tender_id])["entries"]
+        self.report.check(section, "bundle ranking equals get_ranking", bundle["ranking"] == ranking,
+                          "equal", "equal" if bundle["ranking"] == ranking else "DIFFERENT")
+        echo = by_bidder.get(self.chain.address("echo").lower(), {})
+        self.report.check(section, "never-revealed bid keeps price 0 in the bundle",
+                          int(echo.get("price", -1)) == 0, 0, echo.get("price"))
+
+        deltas = {
+            "funder": {"tenders_opened": 1, "tenders_awarded": 1, "bids_received": 6,
+                       "unrevealed_received": 1, "disqualified_received": 1,
+                       "budget_escrowed_wei": BUDGET, "forfeited_collected_wei": 2 * BOND},
+            "alpha": {"bids_committed": 1, "bids_revealed": 1, "bids_compliant": 1},
+            "bravo": {"bids_committed": 1, "bids_revealed": 1, "bids_compliant": 1, "bids_won": 1,
+                      "awarded_wei": PRICES["bravo"]},
+            "charlie": {"bids_committed": 1, "bids_revealed": 1, "bids_noncompliant": 1},
+            "delta": {"bids_committed": 1, "bids_revealed": 1, "bids_noncompliant": 1},
+            "foxtrot": {"bids_committed": 1, "bids_revealed": 1, "bids_disqualified": 1,
+                        "bonds_forfeited_wei": BOND},
+            "echo": {"bids_committed": 1, "bids_unrevealed": 1, "bonds_forfeited_wei": BOND},
+        }
+        base = self.state["v020_baseline"]["standing"]
+        observed = {}
+        for name, expected in deltas.items():
+            now = self.standing(name)
+            change = {key: now[key] - base[name][key] for key in now}
+            wrong = {key: (expected.get(key, 0), value) for key, value in change.items()
+                     if value != expected.get(key, 0)}
+            observed[name] = change
+            self.report.check(section, f"{name} standing changed exactly as expected", not wrong,
+                              "no unexpected counter changes",
+                              "ok" if not wrong else f"(expected, got) {wrong}")
+        self.report.sections[section] = {"index_entry": entry, "standing_change": observed}
+
+    def settled_balance(self, name: str) -> int:
+        """Native balance once it stops moving (the withdrawal transfer and fee refund have landed)."""
+        deadline = time.time() + 240
+        last = self.chain.balance(name)
+        while time.time() < deadline:
+            time.sleep(BALANCE_SETTLE_SECONDS)
+            current = self.chain.balance(name)
+            if current == last:
+                return current
+            last = current
+        return last
+
     def phase_withdraw(self) -> None:
         section = "7. Native GEN withdrawals"
         expected = self.state["expected_credit"]
@@ -782,16 +988,20 @@ class Scenario:
             if wei == 0 or self.state.setdefault("withdrawn", {}).get(name):
                 continue
             before = self.chain.balance(name)
-            self.tx(name, "withdraw_credit", [], label=f"{name} withdraws credit", section=section)
-            deadline = time.time() + 240
-            after = before
-            while time.time() < deadline:
-                after = self.chain.balance(name)
-                if after - before >= wei:
-                    break
-                time.sleep(8)
+            record = self.tx(name, "withdraw_credit", [], label=f"{name} withdraws credit",
+                             section=section)
+            self.report.check(section, f"{name} withdraw_credit succeeded",
+                              record.result == "FINISHED_WITH_RETURN", "FINISHED_WITH_RETURN",
+                              record.result or record.note)
+            after = self.settled_balance(name)
             gained = after - before
-            self.report.check(section, f"{name} received {wei} wei", gained == wei, wei, gained)
+            # The caller pays the v0.6 transaction fee from its native balance, so the balance
+            # grows by the credit minus the net fee (fee deposit less the refund of the unused part).
+            net_fee = wei - gained
+            self.report.check(section, f"{name} received {wei} wei net of the transaction fee",
+                              0 <= net_fee <= MAX_NET_FEE,
+                              f"gained = {wei} - net_fee with 0 <= net_fee <= {MAX_NET_FEE}",
+                              f"gained {gained} (net_fee {net_fee})")
             self.report.check(section, f"{name} ledger credit cleared", self.credit(name) == 0, 0,
                               self.credit(name))
             self.state["withdrawn"][name] = True
@@ -806,7 +1016,8 @@ class Scenario:
 
     def run(self) -> None:
         for phase in (self.phase_funding, self.phase_open, self.phase_commit, self.phase_reveal,
-                      self.phase_screening, self.phase_finalize, self.phase_withdraw):
+                      self.phase_screening, self.phase_finalize, self.phase_v020,
+                      self.phase_withdraw):
             phase()
 
 
@@ -911,7 +1122,7 @@ def main(argv: list[str] | None = None, chain_factory: Callable | None = None) -
     parser.add_argument("--deploy", action="store_true", help="deploy contracts/sieve.py first")
     parser.add_argument("--fixture-base-url", default=os.environ.get("FIXTURE_BASE_URL"))
     parser.add_argument("--skip-fixture-check", action="store_true")
-    parser.add_argument("--commit-seconds", type=int, default=1200)
+    parser.add_argument("--commit-seconds", type=int, default=1500)
     parser.add_argument("--reveal-seconds", type=int, default=720)
     parser.add_argument("--wait-seconds", type=int, default=900, help="per-transaction wait budget")
     parser.add_argument("--rpc-url", default=os.environ.get("GENLAYER_RPC_URL"))
@@ -947,9 +1158,25 @@ def main(argv: list[str] | None = None, chain_factory: Callable | None = None) -
         report.check("0. Preflight", "contract answers get_info as Sieve", info.get("name") == "Sieve",
                      "Sieve", info.get("name"))
         report.environment["contract_version"] = info.get("version")
+        features = list(info.get("features") or [])
+        report.check("0. Preflight", "contract is v0.4.x with every new feature",
+                     str(info.get("version", "")).startswith("0.4.")
+                     and all(f in features for f in REQUIRED_FEATURES),
+                     f"0.4.x with {REQUIRED_FEATURES}", f"{info.get('version')} with {features}")
         if args.check_only:
-            Scenario(chain, report, fixtures, state, args.commit_seconds, args.reveal_seconds,
-                     state_path).print_funding_plan()
+            scenario = Scenario(chain, report, fixtures, state, args.commit_seconds,
+                                args.reveal_seconds, state_path)
+            scenario.print_funding_plan()
+            try:
+                page = chain.read("list_tenders", [0, 1])
+                count = chain.read("get_tender_count", [])
+                standing = chain.read("get_standing", [chain.address("funder")])
+                report.check("0. Preflight", "v0.4.0 read API answers (index, count, standing)",
+                             "entries" in page and int(count) >= 0 and "tenders_opened" in standing,
+                             "list_tenders / get_tender_count / get_standing", "answered")
+            except Exception as error:  # noqa: BLE001
+                report.check("0. Preflight", "v0.4.0 read API answers (index, count, standing)",
+                             False, "answered", f"{type(error).__name__}: {error}")
             log("check-only run finished: tooling, fixtures and contract are reachable")
             return 0 if report.all_passed else 1
         scenario = Scenario(chain, report, fixtures, state, args.commit_seconds, args.reveal_seconds,

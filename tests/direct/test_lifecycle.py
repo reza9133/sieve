@@ -15,7 +15,7 @@ def test_info_reports_the_deployed_rules(direct_vm, direct_deploy):
     contract = deploy(direct_vm, direct_deploy)
     info = contract.get_info()
     assert info["name"] == "Sieve"
-    assert info["version"] == "0.1.0"
+    assert info["version"] == "0.4.0"
     assert info["min_budget_wei"] == MIN_BUDGET
     assert info["min_bond_wei"] == MIN_BOND
     assert info["max_requirements"] == 8

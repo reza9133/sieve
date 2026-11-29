@@ -12,6 +12,7 @@ import re
 import secrets
 
 COMMITMENT_DOMAIN = "sieve-bid-v1"
+FENCE_DOMAIN = "sieve-fence-v2"
 SALT_PATTERN = re.compile(r"[A-Za-z0-9_.~-]{16,64}")
 
 
@@ -57,3 +58,14 @@ def commitment(
         encoded = field.encode("utf-8")
         data += len(encoded).to_bytes(4, "big") + encoded
     return "0x" + hashlib.sha256(data).hexdigest()
+
+
+def fence_tag(requirements_hash: str, proposal_hash: str) -> str:
+    """The per-screening tag that fences quoted documents inside the validator prompt.
+
+    Mirrors ``_fence_tag`` in contracts/sieve.py (v0.2.0). A document cannot contain its
+    own SHA-256, so neither the proposal nor the requirements can print a delimiter that
+    carries the real tag.
+    """
+    data = (FENCE_DOMAIN + "|" + requirements_hash + "|" + proposal_hash).encode("utf-8")
+    return hashlib.sha256(data).hexdigest()[:16]

@@ -51,3 +51,11 @@ Per bid: 8 screening calls, 3 semantic assessments, cooldown `min(60 * 2^(calls-
 ## Pull-payment ledger
 
 `credits[address]` plus `total_locked_budgets` and `total_locked_bonds`. `deposit_credit` is the only payable method; every other method is non-payable, so a rejected call can never strand attached value. Opening a tender and committing a bid spend credit, never raw message value.
+
+## v0.2.0 design notes
+
+- **Index.** `tender_index` is a `TreeMap` keyed by a zero-padded counter (10 digits) pointing at the existing `funder:id` key, plus `tender_total`. Tenders are never deleted, so the index never has holes, and `list_tenders` walks it backwards from the newest. A page is capped at 20 so a view cannot grow with the number of tenders.
+- **Standing is counters, not a score.** One `Standing` record per address holds funder-side and bidder-side counters. Outcome counters move in exactly one place (`finalize_tender`); only "opened", "received", "committed", "withdrawn", "revealed" and "cancelled" move when they happen. Deriving a score or a threshold is left to clients, because any threshold on chain would be a policy the contract cannot revisit. The site's crowd-out signal is a client-side reading of the counters.
+- **Amend keeps the slot.** Ties are broken by slot index, which is assigned once at the first `commit_bid`. Amending replaces only the commitment hash, so a bidder cannot buy priority by amending, and a rival who pastes someone else's commitment cannot reveal it because the commitment binds the bidder address.
+- **Fences bound to hashes.** The tag is `sha256("sieve-fence-v2" | requirements_hash | proposal_hash)[:16]`. The proposal cannot contain its own hash, and the requirements hash is committed before any bid exists, so neither document can print a delimiter with the real tag. This is defence in depth on top of delimiter neutralization and character stripping, not a replacement for either. `unicodedata` is deliberately not used; the stripped character set is explicit so the contract does not depend on optional runtime modules.
+- **Bundle.** `get_tender`, `get_bid` and `get_tender_bundle` share `_tender_view` and `_bid_view`, so the bundle cannot drift from the single reads; a test compares them at every lifecycle stage.

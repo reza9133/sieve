@@ -1,4 +1,4 @@
-"""Release gate: source rules, lint, ABI schema, and every Direct Mode test."""
+"""Release gate: source rules, lint, SDK validation + ABI schema (runner v0.6.0-rc16), and every Direct Mode test."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "contracts"
 CONTRACT = CONTRACTS / "sieve.py"
 SCHEMA = ROOT / "artifacts" / "sieve.abi.json"
-GENVM_VERSION = "v0.2.16"
+GENVM_VERSION = "v0.6.0-rc16"  # GenVM v0.4 runner served by Studio v0.123 (Consensus v0.6)
+ABI_SCHEMA_TOOL = ROOT / "scripts" / "abi_schema.py"
 WRITE_SCHEMA = "--write-schema" in sys.argv
 
 
@@ -33,9 +34,22 @@ if not version_match or not header or header.group(1) != version_match.group(1):
     raise SystemExit("source header and VERSION must match")
 if len(lines) < 2 or not re.fullmatch(r'# \{ "Depends": "py-genlayer:[a-z0-9]+" \}', lines[1]):
     raise SystemExit("second line must pin the py-genlayer dependency")
+REQUIRED_PINS = {"genlayer-py": "0.19.0", "genlayer-test": "0.30.0", "genvm-linter": "0.11.0"}
+pins: dict[str, str] = {}
 for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines():
-    if "==" not in line or "rc" in line.lower() or "dev" in line.lower():
+    line = line.strip()
+    if not line or line.startswith("#"):
+        continue
+    # Exact stable pins, plus a lower bound for pytest (a test runner, not part of the release).
+    pin = re.fullmatch(r"([A-Za-z0-9_.-]+)(==|>=)(\d+(?:\.\d+)*)", line)
+    if not pin or (pin.group(2) == ">=" and pin.group(1) != "pytest"):
         raise SystemExit(f"release dependency must be pinned to a stable version: {line}")
+    pins[pin.group(1)] = pin.group(3)
+for package, version in REQUIRED_PINS.items():
+    if pins.get(package) != version:
+        raise SystemExit(f"requirements.txt must pin {package}=={version} (found {pins.get(package)})")
+if "pytest" not in pins:
+    raise SystemExit("requirements.txt must list pytest")
 
 ast.parse(source, filename=str(CONTRACT))
 subprocess.run([sys.executable, "-m", "compileall", "-q", "contracts", "tests", "scripts"],
@@ -51,12 +65,15 @@ if not lint:
 
 env = os.environ.copy()
 env["GENVM_VERSION"] = GENVM_VERSION
-subprocess.run([lint, "check", str(CONTRACT), "--json"], cwd=ROOT, check=True, env=env)
+# Static safety rules. genvm-linter 0.11.0 cannot unpack the .zip runners of GenVM v0.4, so its
+# ``validate`` / ``schema`` commands are replaced by scripts/abi_schema.py, which loads the SDK of
+# the pinned runner the same way genlayer-test does.
+subprocess.run([lint, "lint", str(CONTRACT)], cwd=ROOT, check=True, env=env)
 
 with tempfile.TemporaryDirectory() as temp_dir:
     generated = Path(temp_dir) / "sieve.abi.json"
-    subprocess.run([lint, "schema", str(CONTRACT), "--output", str(generated)],
-                   cwd=ROOT, check=True, env=env)
+    subprocess.run([sys.executable, str(ABI_SCHEMA_TOOL), str(CONTRACT), "--runner", GENVM_VERSION,
+                    "--output", str(generated)], cwd=ROOT, check=True, env=env)
     if WRITE_SCHEMA:
         SCHEMA.parent.mkdir(exist_ok=True)
         SCHEMA.write_bytes(generated.read_bytes())
@@ -77,13 +94,17 @@ print(test.stderr, end="", file=sys.stderr)
 if test.returncode:
     raise SystemExit(test.returncode)
 summary = test.stdout + "\n" + test.stderr
-match = re.search(r"(?:^|\s)(\d+) passed(?:,\s*(\d+) skipped)?(?:,\s*(\d+) failed)?\s+in\s", summary)
-if not match:
+# "12 passed, 3 warnings in 4.2s" is a clean run; warnings are tolerated, skips and failures are not.
+tail = re.search(r"(?m)^=*\s*((?:\d+ \w+(?:, )?)+)\s+in\s[\d.]+s", summary)
+if not tail:
     raise SystemExit("pytest summary count could not be verified")
-passed, skipped, failed = (int(value or 0) for value in match.groups())
-if not passed or skipped or failed:
-    raise SystemExit(f"release gate requires passing tests and zero skips: {passed=}, {skipped=}, {failed=}")
+counts = {word: int(number) for number, word in re.findall(r"(\d+) (\w+)", tail.group(1))}
+passed, skipped, failed = counts.get("passed", 0), counts.get("skipped", 0), counts.get("failed", 0)
+errors = counts.get("error", 0) + counts.get("errors", 0)
+if not passed or skipped or failed or errors:
+    raise SystemExit(f"release gate requires passing tests and zero skips: {passed=}, {skipped=}, {failed=}, {errors=}")
 
+print(f"genvm_runner={GENVM_VERSION}")
 print(f"contract_version={version_match.group(1)}")
 print(f"contract_sha256={hashlib.sha256(raw).hexdigest()}")
 print(f"contract_source_bytes={len(raw)}")

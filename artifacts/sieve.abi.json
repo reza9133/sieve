@@ -1,0 +1,344 @@
+{
+  "ctor": {
+    "params": [],
+    "kwparams": {}
+  },
+  "methods": {
+    "amend_bid": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ],
+        [
+          "commitment_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "cancel_tender": {
+      "params": [
+        [
+          "tender_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "commit_bid": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ],
+        [
+          "commitment_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "int",
+      "payable": false
+    },
+    "deposit_credit": {
+      "params": [],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "int",
+      "payable": true
+    },
+    "finalize_tender": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "get_accounting": {
+      "params": [],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_available_credit": {
+      "params": [
+        [
+          "owner_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "int"
+    },
+    "get_bid": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ],
+        [
+          "bidder_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_bidders": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_info": {
+      "params": [],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_ranking": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_standing": {
+      "params": [
+        [
+          "owner_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_tender": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_tender_bundle": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_tender_count": {
+      "params": [],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "int"
+    },
+    "list_tenders": {
+      "params": [
+        [
+          "offset",
+          "int"
+        ],
+        [
+          "limit",
+          "int"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "open_tender": {
+      "params": [
+        [
+          "tender_id",
+          "string"
+        ],
+        [
+          "title_text",
+          "string"
+        ],
+        [
+          "summary_text",
+          "string"
+        ],
+        [
+          "requirements_url_text",
+          "string"
+        ],
+        [
+          "requirements_hash_text",
+          "string"
+        ],
+        [
+          "requirement_count",
+          "int"
+        ],
+        [
+          "budget_wei",
+          "int"
+        ],
+        [
+          "bond_wei",
+          "int"
+        ],
+        [
+          "max_bids",
+          "int"
+        ],
+        [
+          "commit_by",
+          "int"
+        ],
+        [
+          "reveal_by",
+          "int"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "string",
+      "payable": false
+    },
+    "reveal_bid": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ],
+        [
+          "price_wei",
+          "int"
+        ],
+        [
+          "proposal_url_text",
+          "string"
+        ],
+        [
+          "proposal_hash_text",
+          "string"
+        ],
+        [
+          "salt_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "review_bid": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ],
+        [
+          "bidder_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "withdraw_bid": {
+      "params": [
+        [
+          "funder_text",
+          "string"
+        ],
+        [
+          "tender_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "withdraw_credit": {
+      "params": [],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    }
+  }
+}
