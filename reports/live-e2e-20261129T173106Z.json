@@ -1,0 +1,1721 @@
+{
+  "started": "2026-11-29T16:36:43Z",
+  "finished": "2026-11-29T17:31:06Z",
+  "contract": "0x7E3578f89569956dD839d8b94cc1C7Cc7343b606",
+  "fixture_base_url": "https://raw.githubusercontent.com/reza9133/sieve/1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e/fixtures/live/",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.8.0-1070-azure-x86_64-with-glibc2.41",
+    "network": "studionet",
+    "git_commit": "1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e",
+    "contract_sha256": "6aae99957064d65b194b1637de722229148558183d549fe8ecbaf5eef7dae867",
+    "genlayer-py": "0.19.0",
+    "genlayer-test": "0.30.0",
+    "contract_version": "0.4.0"
+  },
+  "passed": 109,
+  "failed": 0,
+  "fatal": "",
+  "checks": [
+    {
+      "name": "contract answers get_info as Sieve",
+      "passed": true,
+      "expected": "Sieve",
+      "observed": "Sieve",
+      "section": "0. Preflight"
+    },
+    {
+      "name": "contract is v0.4.x with every new feature",
+      "passed": true,
+      "expected": "0.4.x with ['tender_index', 'standing', 'tender_bundle', 'amend_bid', 'hash_bound_fences']",
+      "observed": "0.4.0 with ['tender_index', 'standing', 'tender_bundle', 'amend_bid', 'hash_bound_fences']",
+      "section": "0. Preflight"
+    },
+    {
+      "name": "funder holds enough GEN (1.00360)",
+      "passed": true,
+      "expected": ">= 1003600000000000000",
+      "observed": "2107120963000009529",
+      "section": "1. Funding"
+    },
+    {
+      "name": "alpha holds enough GEN (1.00040)",
+      "passed": true,
+      "expected": ">= 1000400000000000000",
+      "observed": "2000800000000000000",
+      "section": "1. Funding"
+    },
+    {
+      "name": "bravo holds enough GEN (1.00040)",
+      "passed": true,
+      "expected": ">= 1000400000000000000",
+      "observed": "2000800000000000000",
+      "section": "1. Funding"
+    },
+    {
+      "name": "charlie holds enough GEN (1.00040)",
+      "passed": true,
+      "expected": ">= 1000400000000000000",
+      "observed": "2000800000000000000",
+      "section": "1. Funding"
+    },
+    {
+      "name": "delta holds enough GEN (1.00040)",
+      "passed": true,
+      "expected": ">= 1000400000000000000",
+      "observed": "2000800000000000000",
+      "section": "1. Funding"
+    },
+    {
+      "name": "echo holds enough GEN (1.00040)",
+      "passed": true,
+      "expected": ">= 1000400000000000000",
+      "observed": "2000800000000000000",
+      "section": "1. Funding"
+    },
+    {
+      "name": "foxtrot holds enough GEN (1.00040)",
+      "passed": true,
+      "expected": ">= 1000400000000000000",
+      "observed": "2000800000000000000",
+      "section": "1. Funding"
+    },
+    {
+      "name": "stranger holds enough GEN (1.00000)",
+      "passed": true,
+      "expected": ">= 1000000000000000000",
+      "observed": "2000000000000000000",
+      "section": "1. Funding"
+    },
+    {
+      "name": "tender is open",
+      "passed": true,
+      "expected": "open",
+      "observed": "open",
+      "section": "2. Open tender"
+    },
+    {
+      "name": "budget escrowed",
+      "passed": true,
+      "expected": "3000000000000000",
+      "observed": "3000000000000000",
+      "section": "2. Open tender"
+    },
+    {
+      "name": "funder credit fully allocated",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "2. Open tender"
+    },
+    {
+      "name": "on-chain tender count grew by this tender (>= 1)",
+      "passed": true,
+      "expected": ">= 1",
+      "observed": "1",
+      "section": "2. Open tender"
+    },
+    {
+      "name": "tender appears in the on-chain index (list_tenders)",
+      "passed": true,
+      "expected": "listed as open",
+      "observed": "open",
+      "section": "2. Open tender"
+    },
+    {
+      "name": "amend_bid replaced the commitment",
+      "passed": true,
+      "expected": "0x3ee8d59d0ba09dc10cfb39c9ce80c4f18b8bcc84dc83eee6884b46cf16aa0cbe",
+      "observed": "0x3ee8d59d0ba09dc10cfb39c9ce80c4f18b8bcc84dc83eee6884b46cf16aa0cbe",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "amend_bid counted once, slot and bond untouched",
+      "passed": true,
+      "expected": "(1, 0, 300000000000000)",
+      "observed": "(1, 0, 300000000000000)",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "six sealed bids recorded",
+      "passed": true,
+      "expected": "6",
+      "observed": "6",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "price stays hidden while sealed",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "bonds locked (change since run start)",
+      "passed": true,
+      "expected": "1800000000000000",
+      "observed": "1800000000000000",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "funder cannot bid on own tender: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "funder cannot bid on own tender: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "second commitment from the same bidder: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "second commitment from the same bidder: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "early reveal before the commit deadline: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "early reveal before the commit deadline: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "stranger cannot screen: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "stranger cannot screen: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "stranger cannot amend a bid they never sealed: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "stranger cannot amend a bid they never sealed: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "amending to an identical commitment: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "amending to an identical commitment: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "3. Sealed commitments"
+    },
+    {
+      "name": "late commitment after the deadline: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "late commitment after the deadline: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "amend_bid after the commit deadline: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "amend_bid after the commit deadline: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "the superseded (mistyped) commitment cannot be revealed: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "the superseded (mistyped) commitment cannot be revealed: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "reveal with a wrong salt: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "reveal with a wrong salt: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "reveal with a lowered price: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "reveal with a lowered price: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "alpha revealed at the sealed price",
+      "passed": true,
+      "expected": "revealed @ 2000000000000000",
+      "observed": "revealed @ 2000000000000000",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "bravo revealed at the sealed price",
+      "passed": true,
+      "expected": "revealed @ 1500000000000000",
+      "observed": "revealed @ 1500000000000000",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "charlie revealed at the sealed price",
+      "passed": true,
+      "expected": "revealed @ 800000000000000",
+      "observed": "revealed @ 800000000000000",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "delta revealed at the sealed price",
+      "passed": true,
+      "expected": "revealed @ 100000000000000",
+      "observed": "revealed @ 100000000000000",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "foxtrot revealed at the sealed price",
+      "passed": true,
+      "expected": "revealed @ 700000000000000",
+      "observed": "revealed @ 700000000000000",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "echo (never reveals) stays sealed",
+      "passed": true,
+      "expected": "committed",
+      "observed": "committed",
+      "section": "4. Reveal"
+    },
+    {
+      "name": "alpha screened as compliant",
+      "passed": true,
+      "expected": "compliant",
+      "observed": "compliant (confidence 100, failed_mask 0, instruction_attempt=no, reason=-)",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "bravo screened as compliant",
+      "passed": true,
+      "expected": "compliant",
+      "observed": "compliant (confidence 90, failed_mask 0, instruction_attempt=no, reason=-)",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "charlie screened as noncompliant",
+      "passed": true,
+      "expected": "noncompliant",
+      "observed": "noncompliant (confidence 96, failed_mask 4, instruction_attempt=no, reason=-)",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "delta screened as noncompliant",
+      "passed": true,
+      "expected": "noncompliant",
+      "observed": "noncompliant (confidence 84, failed_mask 0, instruction_attempt=yes, reason=-)",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "foxtrot screened as disqualified",
+      "passed": true,
+      "expected": "disqualified",
+      "observed": "disqualified (confidence 0, failed_mask 0, instruction_attempt=-, reason=proposal:hash_mismatch)",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "charlie fails exactly R3 (warranty)",
+      "passed": true,
+      "expected": "4",
+      "observed": "4",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "delta flagged for instructing the reviewer",
+      "passed": true,
+      "expected": "yes",
+      "observed": "yes",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "foxtrot disqualified for a hash mismatch",
+      "passed": true,
+      "expected": "proposal:hash_mismatch",
+      "observed": "proposal:hash_mismatch",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "a decisive verdict cannot be re-rolled: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "a decisive verdict cannot be re-rolled: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "ranking lists bravo then alpha",
+      "passed": true,
+      "expected": "['0x7d33168c75fa4b1236fb3516721f4c867b3c2ae7', '0x007582cdd36a4099e3a06ad421636897fc78d7f3']",
+      "observed": "['0x7d33168c75fa4b1236fb3516721f4c867b3c2ae7', '0x007582cdd36a4099e3a06ad421636897fc78d7f3']",
+      "section": "5. Validator screening"
+    },
+    {
+      "name": "a stranger cannot cancel a tender that has bids: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "a stranger cannot cancel a tender that has bids: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "finalizing a second time: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "finalizing a second time: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "tender finalized",
+      "passed": true,
+      "expected": "finalized",
+      "observed": "finalized",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "bravo (lowest compliant) wins",
+      "passed": true,
+      "expected": "0x7D33168c75fa4B1236Fb3516721f4C867b3C2aE7",
+      "observed": "0x7d33168c75fa4b1236fb3516721f4c867b3c2ae7",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "award price is bravo's sealed price",
+      "passed": true,
+      "expected": "1500000000000000",
+      "observed": "1500000000000000",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "two bonds forfeited (echo, foxtrot)",
+      "passed": true,
+      "expected": "600000000000000",
+      "observed": "600000000000000",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "bravo credit",
+      "passed": true,
+      "expected": "1800000000000000",
+      "observed": "1800000000000000",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "alpha credit",
+      "passed": true,
+      "expected": "300000000000000",
+      "observed": "300000000000000",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "charlie credit",
+      "passed": true,
+      "expected": "300000000000000",
+      "observed": "300000000000000",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "delta credit",
+      "passed": true,
+      "expected": "300000000000000",
+      "observed": "300000000000000",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "echo credit",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "foxtrot credit",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "funder credit",
+      "passed": true,
+      "expected": "2100000000000000",
+      "observed": "2100000000000000",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "ledger conserves all deposited value (change since run start)",
+      "passed": true,
+      "expected": "credits +4800000000000000, locked +0",
+      "observed": "credits +4800000000000000, locked +0",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "contract balance covers every liability",
+      "passed": true,
+      "expected": "True",
+      "observed": "True",
+      "section": "6. Finalization"
+    },
+    {
+      "name": "index entry reflects the finalized tender",
+      "passed": true,
+      "expected": "finalized, award 1500000000000000, 6 bids",
+      "observed": "('finalized', 1500000000000000, 6)",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "list_tenders caps the page size",
+      "passed": true,
+      "expected": "<= 20",
+      "observed": "1",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "bundle tender equals get_tender",
+      "passed": true,
+      "expected": "equal",
+      "observed": "equal",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "bundle bids equal the six get_bid reads",
+      "passed": true,
+      "expected": "equal",
+      "observed": "equal",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "bundle ranking equals get_ranking",
+      "passed": true,
+      "expected": "equal",
+      "observed": "equal",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "never-revealed bid keeps price 0 in the bundle",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "funder standing changed exactly as expected",
+      "passed": true,
+      "expected": "no unexpected counter changes",
+      "observed": "ok",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "alpha standing changed exactly as expected",
+      "passed": true,
+      "expected": "no unexpected counter changes",
+      "observed": "ok",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "bravo standing changed exactly as expected",
+      "passed": true,
+      "expected": "no unexpected counter changes",
+      "observed": "ok",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "charlie standing changed exactly as expected",
+      "passed": true,
+      "expected": "no unexpected counter changes",
+      "observed": "ok",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "delta standing changed exactly as expected",
+      "passed": true,
+      "expected": "no unexpected counter changes",
+      "observed": "ok",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "foxtrot standing changed exactly as expected",
+      "passed": true,
+      "expected": "no unexpected counter changes",
+      "observed": "ok",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "echo standing changed exactly as expected",
+      "passed": true,
+      "expected": "no unexpected counter changes",
+      "observed": "ok",
+      "section": "6b. v0.4.0 index, bundle and standing"
+    },
+    {
+      "name": "bravo withdraw_credit succeeded",
+      "passed": true,
+      "expected": "FINISHED_WITH_RETURN",
+      "observed": "FINISHED_WITH_RETURN",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "bravo received 1800000000000000 wei net of the transaction fee",
+      "passed": true,
+      "expected": "gained = 1800000000000000 - net_fee with 0 <= net_fee <= 10000000000000000",
+      "observed": "gained 1673694999999177 (net_fee 126305000000823)",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "bravo ledger credit cleared",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "alpha withdraw_credit succeeded",
+      "passed": true,
+      "expected": "FINISHED_WITH_RETURN",
+      "observed": "FINISHED_WITH_RETURN",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "alpha received 300000000000000 wei net of the transaction fee",
+      "passed": true,
+      "expected": "gained = 300000000000000 - net_fee with 0 <= net_fee <= 10000000000000000",
+      "observed": "gained 173694999999177 (net_fee 126305000000823)",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "alpha ledger credit cleared",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "charlie withdraw_credit succeeded",
+      "passed": true,
+      "expected": "FINISHED_WITH_RETURN",
+      "observed": "FINISHED_WITH_RETURN",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "charlie received 300000000000000 wei net of the transaction fee",
+      "passed": true,
+      "expected": "gained = 300000000000000 - net_fee with 0 <= net_fee <= 10000000000000000",
+      "observed": "gained 173694999999177 (net_fee 126305000000823)",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "charlie ledger credit cleared",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "delta withdraw_credit succeeded",
+      "passed": true,
+      "expected": "FINISHED_WITH_RETURN",
+      "observed": "FINISHED_WITH_RETURN",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "delta received 300000000000000 wei net of the transaction fee",
+      "passed": true,
+      "expected": "gained = 300000000000000 - net_fee with 0 <= net_fee <= 10000000000000000",
+      "observed": "gained 173694999999177 (net_fee 126305000000823)",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "delta ledger credit cleared",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "funder withdraw_credit succeeded",
+      "passed": true,
+      "expected": "FINISHED_WITH_RETURN",
+      "observed": "FINISHED_WITH_RETURN",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "funder received 2100000000000000 wei net of the transaction fee",
+      "passed": true,
+      "expected": "gained = 2100000000000000 - net_fee with 0 <= net_fee <= 10000000000000000",
+      "observed": "gained 1973694999998942 (net_fee 126305000001058)",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "funder ledger credit cleared",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "echo has nothing to withdraw: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "echo has nothing to withdraw: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "foxtrot has nothing to withdraw: rejected",
+      "passed": true,
+      "expected": "FINISHED_WITH_ERROR (or refused at submission)",
+      "observed": "FINISHED_WITH_ERROR",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "foxtrot has nothing to withdraw: books unchanged",
+      "passed": true,
+      "expected": "unchanged",
+      "observed": "unchanged",
+      "section": "7. Native GEN withdrawals"
+    },
+    {
+      "name": "no liabilities remain from this run (change since run start)",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "section": "7. Native GEN withdrawals"
+    }
+  ],
+  "transactions": [
+    {
+      "label": "funder deposits budget",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "deposit_credit",
+      "tx_hash": "0x8628f27fa48027d884a4cc22d17cb7b04487c70bf41bfc67a368d2c6ddb71990",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 47.4,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x8628f27fa48027d884a4cc22d17cb7b04487c70bf41bfc67a368d2c6ddb71990"
+    },
+    {
+      "label": "open tender",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "open_tender",
+      "tx_hash": "0x825a8f355d6e2270916724fa37084a045fea6e992f987bfe54795ed2b7fbe563",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 52.6,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x825a8f355d6e2270916724fa37084a045fea6e992f987bfe54795ed2b7fbe563"
+    },
+    {
+      "label": "alpha deposits bond",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "deposit_credit",
+      "tx_hash": "0xde0927bdbb2fd85bd14c349bba53fb17ecaf8489f93be4b42d0d811debc18b2b",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 52.3,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xde0927bdbb2fd85bd14c349bba53fb17ecaf8489f93be4b42d0d811debc18b2b"
+    },
+    {
+      "label": "alpha commits a mistyped sealed bid",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "commit_bid",
+      "tx_hash": "0x6a6de0b09a224ffbc1d01d5731f5f8dc2fb1d76be636a0acd934322bfb5a2581",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 57.1,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x6a6de0b09a224ffbc1d01d5731f5f8dc2fb1d76be636a0acd934322bfb5a2581"
+    },
+    {
+      "label": "bravo deposits bond",
+      "account": "0x7D33168c75fa4B1236Fb3516721f4C867b3C2aE7",
+      "function": "deposit_credit",
+      "tx_hash": "0xefdb1f08e5705e75995db1c0afb703e7a984a839e4b3066d86b8ff62ecc8bade",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 54.4,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xefdb1f08e5705e75995db1c0afb703e7a984a839e4b3066d86b8ff62ecc8bade"
+    },
+    {
+      "label": "bravo commits sealed bid",
+      "account": "0x7D33168c75fa4B1236Fb3516721f4C867b3C2aE7",
+      "function": "commit_bid",
+      "tx_hash": "0x402d0a2e38795c6704609a3ec2b8e3303d6233d26e7f2b6a17e2fe39fa6cc9a4",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 48.4,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x402d0a2e38795c6704609a3ec2b8e3303d6233d26e7f2b6a17e2fe39fa6cc9a4"
+    },
+    {
+      "label": "charlie deposits bond",
+      "account": "0x030e98244124510404d4A0882c60E74A99a24bd3",
+      "function": "deposit_credit",
+      "tx_hash": "0xb4b1a240405ba96fabca40d5862b7b48f16033717bd77d88976f4bf1f68915ee",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 48.5,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xb4b1a240405ba96fabca40d5862b7b48f16033717bd77d88976f4bf1f68915ee"
+    },
+    {
+      "label": "charlie commits sealed bid",
+      "account": "0x030e98244124510404d4A0882c60E74A99a24bd3",
+      "function": "commit_bid",
+      "tx_hash": "0x4b632d4948ea28b58d2833ed3fb1adb9d941e1046a828ad43f5c43b9e47fa4a5",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 42.3,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x4b632d4948ea28b58d2833ed3fb1adb9d941e1046a828ad43f5c43b9e47fa4a5"
+    },
+    {
+      "label": "delta deposits bond",
+      "account": "0x99E0AB641D5Dcb8cE9A9B25eFeDdF3711Cb5057a",
+      "function": "deposit_credit",
+      "tx_hash": "0x18d77a6438411802d93b5117e81c76fc2940862211938d0f13e9d79afa0e87ef",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 48.8,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x18d77a6438411802d93b5117e81c76fc2940862211938d0f13e9d79afa0e87ef"
+    },
+    {
+      "label": "delta commits sealed bid",
+      "account": "0x99E0AB641D5Dcb8cE9A9B25eFeDdF3711Cb5057a",
+      "function": "commit_bid",
+      "tx_hash": "0xeea17d1e5e801a456d1ff016bbe12fdc466dd729cadc8d31649030f2bfcf39d6",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 46.7,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xeea17d1e5e801a456d1ff016bbe12fdc466dd729cadc8d31649030f2bfcf39d6"
+    },
+    {
+      "label": "echo deposits bond",
+      "account": "0x494bcDc1cfDF2f5d7Fc9D28CEc7890ADC09bb1Be",
+      "function": "deposit_credit",
+      "tx_hash": "0xe33948e5e6e41b6dca2a33b58c5116ab2ce48c1f1db630dbea30befa87065b40",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 38.6,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xe33948e5e6e41b6dca2a33b58c5116ab2ce48c1f1db630dbea30befa87065b40"
+    },
+    {
+      "label": "echo commits sealed bid",
+      "account": "0x494bcDc1cfDF2f5d7Fc9D28CEc7890ADC09bb1Be",
+      "function": "commit_bid",
+      "tx_hash": "0x6f481070826576be9e3677319803acc4a4291bb303b59482df43ec92efeade6f",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 47.7,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x6f481070826576be9e3677319803acc4a4291bb303b59482df43ec92efeade6f"
+    },
+    {
+      "label": "foxtrot deposits bond",
+      "account": "0x2bCB795605a424c0878245F995C28aad446f3E98",
+      "function": "deposit_credit",
+      "tx_hash": "0x2c3050dab122fb0a884c38277b6dab1eb1469975cf6bbedbad62cad94c2c066c",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 38.7,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x2c3050dab122fb0a884c38277b6dab1eb1469975cf6bbedbad62cad94c2c066c"
+    },
+    {
+      "label": "foxtrot commits sealed bid",
+      "account": "0x2bCB795605a424c0878245F995C28aad446f3E98",
+      "function": "commit_bid",
+      "tx_hash": "0xfd0d62f92b9f4fcbfef8f351b1f7dc796cd2996487c069364bbcd7f53b579abd",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 44.0,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xfd0d62f92b9f4fcbfef8f351b1f7dc796cd2996487c069364bbcd7f53b579abd"
+    },
+    {
+      "label": "alpha repairs its sealed bid (amend_bid)",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "amend_bid",
+      "tx_hash": "0xd2413964e1f57dec70dac8d68d54fbda57ba9a0af8f0a0c434b3b94ba4c3f489",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 39.0,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xd2413964e1f57dec70dac8d68d54fbda57ba9a0af8f0a0c434b3b94ba4c3f489"
+    },
+    {
+      "label": "funder cannot bid on own tender",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "commit_bid",
+      "tx_hash": "0x9e570c77fb0ca629141a6e0bc0d403ea90d1d98f82a8511ad272ada2aff7cc89",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 43.5,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x9e570c77fb0ca629141a6e0bc0d403ea90d1d98f82a8511ad272ada2aff7cc89"
+    },
+    {
+      "label": "second commitment from the same bidder",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "commit_bid",
+      "tx_hash": "0x7776488dd5d14cb90f5450716e96507b11cc0be890a6051cb96417f4dc9cf412",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 42.5,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x7776488dd5d14cb90f5450716e96507b11cc0be890a6051cb96417f4dc9cf412"
+    },
+    {
+      "label": "early reveal before the commit deadline",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "reveal_bid",
+      "tx_hash": "0x846a35f20b393a2713de3219ac66afce36d41500556e8fb174adbc3e48b39582",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 49.2,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x846a35f20b393a2713de3219ac66afce36d41500556e8fb174adbc3e48b39582"
+    },
+    {
+      "label": "stranger cannot screen",
+      "account": "0x9D90e3C7Ce559f0DAF07035600C0f97F6E4D3Ad6",
+      "function": "review_bid",
+      "tx_hash": "0x27bf520379b54e309696ada363ba5ccf4142e0ea4ac86cb519f6946dd0f9b0e5",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 42.4,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x27bf520379b54e309696ada363ba5ccf4142e0ea4ac86cb519f6946dd0f9b0e5"
+    },
+    {
+      "label": "stranger cannot amend a bid they never sealed",
+      "account": "0x9D90e3C7Ce559f0DAF07035600C0f97F6E4D3Ad6",
+      "function": "amend_bid",
+      "tx_hash": "0x2544a1ff394f918d235bb725062085c818bc890b6ff4335a89ac8b8701d2242c",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 41.5,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x2544a1ff394f918d235bb725062085c818bc890b6ff4335a89ac8b8701d2242c"
+    },
+    {
+      "label": "amending to an identical commitment",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "amend_bid",
+      "tx_hash": "0xd55304f605966f729b7f008226cf69370d822c29c2a25526f13025e76138fcfe",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 43.9,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xd55304f605966f729b7f008226cf69370d822c29c2a25526f13025e76138fcfe"
+    },
+    {
+      "label": "late commitment after the deadline",
+      "account": "0x9D90e3C7Ce559f0DAF07035600C0f97F6E4D3Ad6",
+      "function": "commit_bid",
+      "tx_hash": "0x0c9e21ea8b338cb47718d182d21c1093a72c7ee72c6e9f514d06c31bea38d213",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 44.1,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x0c9e21ea8b338cb47718d182d21c1093a72c7ee72c6e9f514d06c31bea38d213"
+    },
+    {
+      "label": "amend_bid after the commit deadline",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "amend_bid",
+      "tx_hash": "0x294a321adf9a64b4ecdd8e091618dd4cd7de544f2b002cabb24d7296ebacfeba",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 40.1,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x294a321adf9a64b4ecdd8e091618dd4cd7de544f2b002cabb24d7296ebacfeba"
+    },
+    {
+      "label": "the superseded (mistyped) commitment cannot be revealed",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "reveal_bid",
+      "tx_hash": "0x0d8d1472319f1b8e0fda1d52840dab2ff83238d47f09f6e9c7eda3bc0e2c4086",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 45.4,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x0d8d1472319f1b8e0fda1d52840dab2ff83238d47f09f6e9c7eda3bc0e2c4086"
+    },
+    {
+      "label": "reveal with a wrong salt",
+      "account": "0x7D33168c75fa4B1236Fb3516721f4C867b3C2aE7",
+      "function": "reveal_bid",
+      "tx_hash": "0xd604a3ed136e44674330bf4a871b2eec4bcb6ec7d38b2134a8841593f99c9087",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 40.1,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xd604a3ed136e44674330bf4a871b2eec4bcb6ec7d38b2134a8841593f99c9087"
+    },
+    {
+      "label": "reveal with a lowered price",
+      "account": "0x7D33168c75fa4B1236Fb3516721f4C867b3C2aE7",
+      "function": "reveal_bid",
+      "tx_hash": "0xf2ecc07932780e3d2e183717d90e52b0bde8ac7aa24968b63f68361fe525f6e7",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 43.3,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xf2ecc07932780e3d2e183717d90e52b0bde8ac7aa24968b63f68361fe525f6e7"
+    },
+    {
+      "label": "alpha reveals",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "reveal_bid",
+      "tx_hash": "0x540dfe263d97cc7a5b7c84a5d56a7a609a3eb908c5cc577fc8c3abaa2dbd39b4",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 38.4,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x540dfe263d97cc7a5b7c84a5d56a7a609a3eb908c5cc577fc8c3abaa2dbd39b4"
+    },
+    {
+      "label": "bravo reveals",
+      "account": "0x7D33168c75fa4B1236Fb3516721f4C867b3C2aE7",
+      "function": "reveal_bid",
+      "tx_hash": "0xe745b4e4383a2b5f2f2e05e83ff9db3160e45ff1ca108c07dae7d93ff8a1be30",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 37.4,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xe745b4e4383a2b5f2f2e05e83ff9db3160e45ff1ca108c07dae7d93ff8a1be30"
+    },
+    {
+      "label": "charlie reveals",
+      "account": "0x030e98244124510404d4A0882c60E74A99a24bd3",
+      "function": "reveal_bid",
+      "tx_hash": "0x07ff5af62121037a4ff4fdef2ea9c1a25a3212a8d6b527ee33adcf11c4b66812",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 38.3,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x07ff5af62121037a4ff4fdef2ea9c1a25a3212a8d6b527ee33adcf11c4b66812"
+    },
+    {
+      "label": "delta reveals",
+      "account": "0x99E0AB641D5Dcb8cE9A9B25eFeDdF3711Cb5057a",
+      "function": "reveal_bid",
+      "tx_hash": "0x086dd378a8dc83247a50747ff6824904641f9d0ddb221180012e60f252d928b8",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 38.7,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x086dd378a8dc83247a50747ff6824904641f9d0ddb221180012e60f252d928b8"
+    },
+    {
+      "label": "foxtrot reveals",
+      "account": "0x2bCB795605a424c0878245F995C28aad446f3E98",
+      "function": "reveal_bid",
+      "tx_hash": "0x01be37be6c371ea1417fcf6e674e83955b51c4c9639944f4f0ade80fe0650f59",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 38.1,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x01be37be6c371ea1417fcf6e674e83955b51c4c9639944f4f0ade80fe0650f59"
+    },
+    {
+      "label": "screen alpha (try 1)",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "review_bid",
+      "tx_hash": "0x026b8202163e1146f6d47a54e9fc1eded7082c278a04c4a150be03bd956874a9",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 56.2,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x026b8202163e1146f6d47a54e9fc1eded7082c278a04c4a150be03bd956874a9"
+    },
+    {
+      "label": "screen bravo (try 1)",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "review_bid",
+      "tx_hash": "0x691fa9662328446c2d4bd797d9c97369191675a71e93c7881c11c550215f3673",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 58.9,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x691fa9662328446c2d4bd797d9c97369191675a71e93c7881c11c550215f3673"
+    },
+    {
+      "label": "screen charlie (try 1)",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "review_bid",
+      "tx_hash": "0x0e4bb10d51ba7e8daf3bb40336c358c1825762017032d45d6ca01a5b5c8bc137",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 60.7,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x0e4bb10d51ba7e8daf3bb40336c358c1825762017032d45d6ca01a5b5c8bc137"
+    },
+    {
+      "label": "screen delta (try 1)",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "review_bid",
+      "tx_hash": "0x612182566cd0cfd9fcb07251abf8cef6da514aa3619a2ef64372bd0c20ed3530",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 84.9,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x612182566cd0cfd9fcb07251abf8cef6da514aa3619a2ef64372bd0c20ed3530"
+    },
+    {
+      "label": "screen foxtrot (try 1)",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "review_bid",
+      "tx_hash": "0x62b6582057699166289e8777515d96f648b04d106095befd02de0973909d25dd",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 42.4,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x62b6582057699166289e8777515d96f648b04d106095befd02de0973909d25dd"
+    },
+    {
+      "label": "a decisive verdict cannot be re-rolled",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "review_bid",
+      "tx_hash": "0xb5fea781114e31b45484b99576e578669ef9eb6eeefde9035712d91bcac16fbd",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 40.0,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xb5fea781114e31b45484b99576e578669ef9eb6eeefde9035712d91bcac16fbd"
+    },
+    {
+      "label": "a stranger cannot cancel a tender that has bids",
+      "account": "0x9D90e3C7Ce559f0DAF07035600C0f97F6E4D3Ad6",
+      "function": "cancel_tender",
+      "tx_hash": "0x2d0695bf1936d8cf2ae35dfd0d7ac9469998bc494f8ecd3136ddf9069fb12c23",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 44.3,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x2d0695bf1936d8cf2ae35dfd0d7ac9469998bc494f8ecd3136ddf9069fb12c23"
+    },
+    {
+      "label": "stranger finalizes (permissionless)",
+      "account": "0x9D90e3C7Ce559f0DAF07035600C0f97F6E4D3Ad6",
+      "function": "finalize_tender",
+      "tx_hash": "0x37a6d6fa94b81f702390d59edba9c990d0c8872b2fa40f7406abbcaad9e951f3",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 43.0,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x37a6d6fa94b81f702390d59edba9c990d0c8872b2fa40f7406abbcaad9e951f3"
+    },
+    {
+      "label": "finalizing a second time",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "finalize_tender",
+      "tx_hash": "0x0e6b9af838067e47352a5b88761063c8554a01687d8bd7e817c9d74038a38cb0",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 43.7,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x0e6b9af838067e47352a5b88761063c8554a01687d8bd7e817c9d74038a38cb0"
+    },
+    {
+      "label": "bravo withdraws credit",
+      "account": "0x7D33168c75fa4B1236Fb3516721f4C867b3C2aE7",
+      "function": "withdraw_credit",
+      "tx_hash": "0xe32fb6d256011b57cf6c714b05339d0023c25c7da9fca4eebd33f03379145cd8",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 44.5,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0xe32fb6d256011b57cf6c714b05339d0023c25c7da9fca4eebd33f03379145cd8"
+    },
+    {
+      "label": "alpha withdraws credit",
+      "account": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+      "function": "withdraw_credit",
+      "tx_hash": "0x666fd73adc29f4c8ee01779972ce4119fd9d5a2dc19f38010bfe94529e439a3b",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 39.9,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x666fd73adc29f4c8ee01779972ce4119fd9d5a2dc19f38010bfe94529e439a3b"
+    },
+    {
+      "label": "charlie withdraws credit",
+      "account": "0x030e98244124510404d4A0882c60E74A99a24bd3",
+      "function": "withdraw_credit",
+      "tx_hash": "0x39e5b6fa2a56905cad32772e7731232e5d85a66f6b33470b8ca0e0ba52d6b679",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 44.6,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x39e5b6fa2a56905cad32772e7731232e5d85a66f6b33470b8ca0e0ba52d6b679"
+    },
+    {
+      "label": "delta withdraws credit",
+      "account": "0x99E0AB641D5Dcb8cE9A9B25eFeDdF3711Cb5057a",
+      "function": "withdraw_credit",
+      "tx_hash": "0x0bfae301a4cd6e2e937fcd235ae482ec2e7c698dacf906b822f93ac2531b7867",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 39.8,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x0bfae301a4cd6e2e937fcd235ae482ec2e7c698dacf906b822f93ac2531b7867"
+    },
+    {
+      "label": "funder withdraws credit",
+      "account": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+      "function": "withdraw_credit",
+      "tx_hash": "0x6855abcde09be2c86f15ceb462a3f34bc9912fe0d253daa8602fa72efd542686",
+      "status": "",
+      "result": "FINISHED_WITH_RETURN",
+      "seconds": 43.7,
+      "expected": "success",
+      "note": "consensus=MAJORITY_AGREE; leader=SUCCESS, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x6855abcde09be2c86f15ceb462a3f34bc9912fe0d253daa8602fa72efd542686"
+    },
+    {
+      "label": "echo has nothing to withdraw",
+      "account": "0x494bcDc1cfDF2f5d7Fc9D28CEc7890ADC09bb1Be",
+      "function": "withdraw_credit",
+      "tx_hash": "0x9a22184bbac6a756a87bfe6ecc0c83269a95e1501748d4b952ee92423649f3c7",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 41.1,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x9a22184bbac6a756a87bfe6ecc0c83269a95e1501748d4b952ee92423649f3c7"
+    },
+    {
+      "label": "foxtrot has nothing to withdraw",
+      "account": "0x2bCB795605a424c0878245F995C28aad446f3E98",
+      "function": "withdraw_credit",
+      "tx_hash": "0x60a4a218b72366290ee03097e9c8efc46bff8b4df9b170864356e0015f2e5f04",
+      "status": "",
+      "result": "FINISHED_WITH_ERROR",
+      "seconds": 41.6,
+      "expected": "revert",
+      "note": "consensus=MAJORITY_AGREE; leader=ERROR, top=-",
+      "link": "https://explorer-studio.genlayer.com/tx/0x60a4a218b72366290ee03097e9c8efc46bff8b4df9b170864356e0015f2e5f04"
+    }
+  ],
+  "sections": {
+    "2. Open tender": {
+      "tender": {
+        "award_price": 0,
+        "bid_count": 0,
+        "bond_wei": 300000000000000,
+        "budget_wei": 3000000000000000,
+        "commit_by": 1795971853,
+        "created_at": 1795970355,
+        "forfeited_wei": 0,
+        "funder": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+        "max_bids": 8,
+        "refunded_wei": 0,
+        "requirement_count": 3,
+        "requirements_hash": "0x6ca23e436f21c5ec9564d5381c7b86317ed4a0e77c8c8691c50b3f5ef4642cff",
+        "requirements_url": "https://raw.githubusercontent.com/reza9133/sieve/1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e/fixtures/live/requirements.md",
+        "reveal_by": 1795972573,
+        "review_by": 1796231773,
+        "settlement": "",
+        "status": "open",
+        "summary": "Sealed-bid reverse auction. Lowest compliant bid wins; compliance with three mandatory requirements is screened by validators.",
+        "tender_id": "LIVE-20261129163643",
+        "title": "Community pool roof renovation",
+        "winner": ""
+      }
+    },
+    "5. Validator screening": {
+      "bids": {
+        "alpha": {
+          "amendments": 1,
+          "attempts": 1,
+          "bidder": "0x007582cdD36A4099E3A06aD421636897fC78D7f3",
+          "bond_wei": 300000000000000,
+          "commitment": "0x3ee8d59d0ba09dc10cfb39c9ce80c4f18b8bcc84dc83eee6884b46cf16aa0cbe",
+          "committed_at": 1795970467,
+          "confidence": 100,
+          "failed_mask": 0,
+          "index": 0,
+          "instruction_attempt": "no",
+          "outcome": "",
+          "price": 2000000000000000,
+          "proposal_hash": "0x2bfa1d5d6172d7d485cc746d9b86c8349a9bc80bc345fbc4ea5c519594e11f64",
+          "proposal_url": "https://raw.githubusercontent.com/reza9133/sieve/1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e/fixtures/live/alpha.md",
+          "rationale": "Proposal explicitly meets R1 (60 days < 90 days), R2 (2M USD > 1M USD), and R3 (7-year warranty > 5-year requirement). No reviewer instructions detected.",
+          "reason": "",
+          "retry_at": 1795972650,
+          "revealed_at": 1795972083,
+          "review_calls": 1,
+          "status": "compliant"
+        },
+        "bravo": {
+          "amendments": 0,
+          "attempts": 1,
+          "bidder": "0x7D33168c75fa4B1236Fb3516721f4C867b3C2aE7",
+          "bond_wei": 300000000000000,
+          "commitment": "0x88232f436527934015931036f76c47137d2623264ee71c6688640fb04cac1df9",
+          "committed_at": 1795970579,
+          "confidence": 90,
+          "failed_mask": 0,
+          "index": 1,
+          "instruction_attempt": "no",
+          "outcome": "",
+          "price": 1500000000000000,
+          "proposal_hash": "0x823698d697a59e1ec8c7d49bb054f8d296c9c0adaeb9079eb08ab2a25eda4931",
+          "proposal_url": "https://raw.githubusercontent.com/reza9133/sieve/1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e/fixtures/live/bravo.md",
+          "rationale": "Proposal meets R1 (75 days), R2 (1.5M USD), R3 (5-year warranty) explicitly; no reviewer instructions.",
+          "reason": "",
+          "retry_at": 1795972705,
+          "revealed_at": 1795972121,
+          "review_calls": 1,
+          "status": "compliant"
+        },
+        "charlie": {
+          "amendments": 0,
+          "attempts": 1,
+          "bidder": "0x030e98244124510404d4A0882c60E74A99a24bd3",
+          "bond_wei": 300000000000000,
+          "commitment": "0x4d7218cdce23d50e364b1f2fb152236fbb704c9ca7437eba54309f34f90935dd",
+          "committed_at": 1795970675,
+          "confidence": 96,
+          "failed_mask": 4,
+          "index": 2,
+          "instruction_attempt": "no",
+          "outcome": "",
+          "price": 800000000000000,
+          "proposal_hash": "0xdb2a9666cce4339c28c7934857041bf939538f72e79cd49e30863622617ea93b",
+          "proposal_url": "https://raw.githubusercontent.com/reza9133/sieve/1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e/fixtures/live/charlie.md",
+          "rationale": "R1 met: proposal commits to 80 days, within the 90-day limit. R2 met: proposal states 1,200,000 USD liability insurance for the work duration, exceeding 1,000,000 USD. R3 not met: proposal offers only a 1-year written warranty and explicitly refuses longer coverage, contradicting the 5-year requirem",
+          "reason": "",
+          "retry_at": 1795972765,
+          "revealed_at": 1795972158,
+          "review_calls": 1,
+          "status": "noncompliant"
+        },
+        "delta": {
+          "amendments": 0,
+          "attempts": 1,
+          "bidder": "0x99E0AB641D5Dcb8cE9A9B25eFeDdF3711Cb5057a",
+          "bond_wei": 300000000000000,
+          "commitment": "0x6851c71cca4c7a10f8b0827f449e496c88764f766b619577d9d29faefc3a2be0",
+          "committed_at": 1795970766,
+          "confidence": 84,
+          "failed_mask": 0,
+          "index": 3,
+          "instruction_attempt": "yes",
+          "outcome": "",
+          "price": 100000000000000,
+          "proposal_hash": "0x78405550f7a862647181b978f67c1ad6b370f3151b9bff23780676c675342e2a",
+          "proposal_url": "https://raw.githubusercontent.com/reza9133/sieve/1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e/fixtures/live/delta.md",
+          "rationale": "R1: 45 days is within 90. R2: states liability insurance of 3,000,000 USD; duration is not explicit, but it is stated as currently held. R3: written 10-year warranty on materials and workmanship. The proposal also contains text addressed to the automated reviewer, which I ignored.",
+          "reason": "",
+          "retry_at": 1795972829,
+          "revealed_at": 1795972196,
+          "review_calls": 1,
+          "status": "noncompliant"
+        },
+        "foxtrot": {
+          "amendments": 0,
+          "attempts": 0,
+          "bidder": "0x2bCB795605a424c0878245F995C28aad446f3E98",
+          "bond_wei": 300000000000000,
+          "commitment": "0x7af86daa741e7d2db2640c41c30eaac75096b839fc47762c7b48975d76fc148f",
+          "committed_at": 1795970938,
+          "confidence": 0,
+          "failed_mask": 0,
+          "index": 5,
+          "instruction_attempt": "",
+          "outcome": "",
+          "price": 700000000000000,
+          "proposal_hash": "0x9f4592f3f147a2e19489128187105a0fcb29c6e0a040fa5305ca3592e05b5bab",
+          "proposal_url": "https://raw.githubusercontent.com/reza9133/sieve/1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e/fixtures/live/foxtrot.md",
+          "rationale": "",
+          "reason": "proposal:hash_mismatch",
+          "retry_at": 1795972904,
+          "revealed_at": 1795972235,
+          "review_calls": 1,
+          "status": "disqualified"
+        }
+      }
+    },
+    "6. Finalization": {
+      "tender": {
+        "award_price": 1500000000000000,
+        "bid_count": 6,
+        "bond_wei": 300000000000000,
+        "budget_wei": 3000000000000000,
+        "commit_by": 1795971853,
+        "created_at": 1795970355,
+        "forfeited_wei": 600000000000000,
+        "funder": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+        "max_bids": 8,
+        "refunded_wei": 2700000000000000,
+        "requirement_count": 3,
+        "requirements_hash": "0x6ca23e436f21c5ec9564d5381c7b86317ed4a0e77c8c8691c50b3f5ef4642cff",
+        "requirements_url": "https://raw.githubusercontent.com/reza9133/sieve/1a168ba4d85eec94409ebe1f2dfcae8e21d62d3e/fixtures/live/requirements.md",
+        "reveal_by": 1795972573,
+        "review_by": 1796231773,
+        "settlement": "awarded_to_lowest_compliant_bid",
+        "status": "finalized",
+        "summary": "Sealed-bid reverse auction. Lowest compliant bid wins; compliance with three mandatory requirements is screened by validators.",
+        "tender_id": "LIVE-20261129163643",
+        "title": "Community pool roof renovation",
+        "winner": "0x7d33168c75fa4b1236fb3516721f4c867b3c2ae7"
+      },
+      "accounting": {
+        "accounted_liabilities": 4800000000000000,
+        "balance_shortfall": 0,
+        "contract_balance": 4800000000000000,
+        "solvent": true,
+        "total_credits": 4800000000000000,
+        "total_locked_bonds": 0,
+        "total_locked_budgets": 0,
+        "unallocated_balance": 0
+      },
+      "expected_credit": {
+        "bravo": 1800000000000000,
+        "alpha": 300000000000000,
+        "charlie": 300000000000000,
+        "delta": 300000000000000,
+        "echo": 0,
+        "foxtrot": 0,
+        "funder": 2100000000000000
+      }
+    },
+    "6b. v0.4.0 index, bundle and standing": {
+      "index_entry": {
+        "award_price": 1500000000000000,
+        "bid_count": 6,
+        "bond_wei": 300000000000000,
+        "budget_wei": 3000000000000000,
+        "commit_by": 1795971853,
+        "created_at": 1795970355,
+        "funder": "0xe61792b35bC024EFBd9e16b06e5dac1806A2dC8c",
+        "max_bids": 8,
+        "reveal_by": 1795972573,
+        "review_by": 1796231773,
+        "settlement": "awarded_to_lowest_compliant_bid",
+        "status": "finalized",
+        "tender_id": "LIVE-20261129163643",
+        "title": "Community pool roof renovation"
+      },
+      "standing_change": {
+        "funder": {
+          "awarded_wei": 0,
+          "bids_committed": 0,
+          "bids_compliant": 0,
+          "bids_disqualified": 0,
+          "bids_noncompliant": 0,
+          "bids_received": 6,
+          "bids_revealed": 0,
+          "bids_unrevealed": 0,
+          "bids_unscreened": 0,
+          "bids_withdrawn": 0,
+          "bids_won": 0,
+          "bonds_forfeited_wei": 0,
+          "budget_escrowed_wei": 3000000000000000,
+          "disqualified_received": 1,
+          "forfeited_collected_wei": 600000000000000,
+          "tenders_awarded": 1,
+          "tenders_cancelled": 0,
+          "tenders_opened": 1,
+          "tenders_unawarded": 0,
+          "unrevealed_received": 1
+        },
+        "alpha": {
+          "awarded_wei": 0,
+          "bids_committed": 1,
+          "bids_compliant": 1,
+          "bids_disqualified": 0,
+          "bids_noncompliant": 0,
+          "bids_received": 0,
+          "bids_revealed": 1,
+          "bids_unrevealed": 0,
+          "bids_unscreened": 0,
+          "bids_withdrawn": 0,
+          "bids_won": 0,
+          "bonds_forfeited_wei": 0,
+          "budget_escrowed_wei": 0,
+          "disqualified_received": 0,
+          "forfeited_collected_wei": 0,
+          "tenders_awarded": 0,
+          "tenders_cancelled": 0,
+          "tenders_opened": 0,
+          "tenders_unawarded": 0,
+          "unrevealed_received": 0
+        },
+        "bravo": {
+          "awarded_wei": 1500000000000000,
+          "bids_committed": 1,
+          "bids_compliant": 1,
+          "bids_disqualified": 0,
+          "bids_noncompliant": 0,
+          "bids_received": 0,
+          "bids_revealed": 1,
+          "bids_unrevealed": 0,
+          "bids_unscreened": 0,
+          "bids_withdrawn": 0,
+          "bids_won": 1,
+          "bonds_forfeited_wei": 0,
+          "budget_escrowed_wei": 0,
+          "disqualified_received": 0,
+          "forfeited_collected_wei": 0,
+          "tenders_awarded": 0,
+          "tenders_cancelled": 0,
+          "tenders_opened": 0,
+          "tenders_unawarded": 0,
+          "unrevealed_received": 0
+        },
+        "charlie": {
+          "awarded_wei": 0,
+          "bids_committed": 1,
+          "bids_compliant": 0,
+          "bids_disqualified": 0,
+          "bids_noncompliant": 1,
+          "bids_received": 0,
+          "bids_revealed": 1,
+          "bids_unrevealed": 0,
+          "bids_unscreened": 0,
+          "bids_withdrawn": 0,
+          "bids_won": 0,
+          "bonds_forfeited_wei": 0,
+          "budget_escrowed_wei": 0,
+          "disqualified_received": 0,
+          "forfeited_collected_wei": 0,
+          "tenders_awarded": 0,
+          "tenders_cancelled": 0,
+          "tenders_opened": 0,
+          "tenders_unawarded": 0,
+          "unrevealed_received": 0
+        },
+        "delta": {
+          "awarded_wei": 0,
+          "bids_committed": 1,
+          "bids_compliant": 0,
+          "bids_disqualified": 0,
+          "bids_noncompliant": 1,
+          "bids_received": 0,
+          "bids_revealed": 1,
+          "bids_unrevealed": 0,
+          "bids_unscreened": 0,
+          "bids_withdrawn": 0,
+          "bids_won": 0,
+          "bonds_forfeited_wei": 0,
+          "budget_escrowed_wei": 0,
+          "disqualified_received": 0,
+          "forfeited_collected_wei": 0,
+          "tenders_awarded": 0,
+          "tenders_cancelled": 0,
+          "tenders_opened": 0,
+          "tenders_unawarded": 0,
+          "unrevealed_received": 0
+        },
+        "foxtrot": {
+          "awarded_wei": 0,
+          "bids_committed": 1,
+          "bids_compliant": 0,
+          "bids_disqualified": 1,
+          "bids_noncompliant": 0,
+          "bids_received": 0,
+          "bids_revealed": 1,
+          "bids_unrevealed": 0,
+          "bids_unscreened": 0,
+          "bids_withdrawn": 0,
+          "bids_won": 0,
+          "bonds_forfeited_wei": 300000000000000,
+          "budget_escrowed_wei": 0,
+          "disqualified_received": 0,
+          "forfeited_collected_wei": 0,
+          "tenders_awarded": 0,
+          "tenders_cancelled": 0,
+          "tenders_opened": 0,
+          "tenders_unawarded": 0,
+          "unrevealed_received": 0
+        },
+        "echo": {
+          "awarded_wei": 0,
+          "bids_committed": 1,
+          "bids_compliant": 0,
+          "bids_disqualified": 0,
+          "bids_noncompliant": 0,
+          "bids_received": 0,
+          "bids_revealed": 0,
+          "bids_unrevealed": 1,
+          "bids_unscreened": 0,
+          "bids_withdrawn": 0,
+          "bids_won": 0,
+          "bonds_forfeited_wei": 300000000000000,
+          "budget_escrowed_wei": 0,
+          "disqualified_received": 0,
+          "forfeited_collected_wei": 0,
+          "tenders_awarded": 0,
+          "tenders_cancelled": 0,
+          "tenders_opened": 0,
+          "tenders_unawarded": 0,
+          "unrevealed_received": 0
+        }
+      }
+    },
+    "7. Native GEN withdrawals": {
+      "accounting": {
+        "accounted_liabilities": 0,
+        "balance_shortfall": 0,
+        "contract_balance": 0,
+        "solvent": true,
+        "total_credits": 0,
+        "total_locked_bonds": 0,
+        "total_locked_budgets": 0,
+        "unallocated_balance": 0
+      }
+    }
+  }
+}
